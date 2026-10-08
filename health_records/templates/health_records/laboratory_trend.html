@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Laboratory Trend | HealthBridge</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(15, 23, 42, 0.08);
+        }
+
+        .test-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .result-count {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+        }
+
+        .message {
+            padding: 20px;
+            border-radius: 10px;
+            background: #f8fafc;
+            color: #475569;
+            margin-bottom: 20px;
+        }
+
+        .warning {
+            padding: 15px 18px;
+            border-radius: 10px;
+            background: #fff7ed;
+            color: #9a3412;
+            margin-bottom: 20px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        td {
+            font-size: 15px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-high {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .status-low {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-normal {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-abnormal {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-unknown {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: 500;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #64748b;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px auto;
+                padding: 0 15px;
+            }
+
+            .header h1 {
+                font-size: 25px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+            .test-selector {
+    margin-top: 25px;
+    max-width: 700px;
+}
+
+.test-selector label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.selector-row {
+    display: flex;
+    gap: 10px;
+}
+
+.selector-row select {
+    flex: 1;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    font-size: 15px;
+}
+
+.selector-row button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.selector-row button:hover {
+    opacity: 0.9;
+}
+
+@media (max-width: 768px) {
+    .selector-row {
+        flex-direction: column;
+    }
+
+    .selector-row button {
+        width: 100%;
+    }
+}
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="javascript:history.back()" class="back-link">
+        ← Back
+    </a>
+
+    <div class="header">
+        <h1>Laboratory Trend Analysis</h1>
+        <p>
+            View historical laboratory measurements recorded in your health records.
+        </p>
+        <form method="get" class="test-selector">
+
+    <label for="test">
+        Select Laboratory Test
+    </label>
+
+    <div class="selector-row">
+
+        <select name="test" id="test" required>
+
+            <option value="">
+                -- Select a test --
+            </option>
+
+            {% for test in available_tests %}
+
+                <option
+                    value="{{ test }}"
+                    {% if test == test_name %}selected{% endif %}
+                >
+                    {{ test }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit">
+            View Trend
+        </button>
+
+    </div>
+
+</form>
+    </div>
+
+    {% if test_name %}
+
+        <div class="card">
+
+            <div class="test-title">
+                {{ test_name }}
+            </div>
+
+            {% if trend_data %}
+                <div class="result-count">
+                    {{ trend_data|length }} historical result{{ trend_data|length|pluralize }}
+                </div>
+
+                {% if trend_data|length < 2 %}
+                    <div class="warning">
+                        Only one historical result is available.
+                        More results are needed to observe a meaningful trend.
+                    </div>
+                {% endif %}
+
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>No laboratory results found</h3>
+                    <p>
+                        No recorded results were found for
+                        <strong>{{ test_name }}</strong>.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        {% if trend_data %}
+
+        <div class="card">
+
+            <h2>Historical Results</h2>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Value</th>
+                            <th>Unit</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for result in trend_data %}
+
+                        <tr>
+
+                            <td>
+                                {{ result.date }}
+                            </td>
+
+                            <td>
+                                {{ result.value }}
+                            </td>
+
+                            <td>
+                                {{ result.unit }}
+                            </td>
+
+                            <td>
+
+                                {% if result.status == "HIGH" %}
+                                    <span class="status status-high">
+                                        High
+                                    </span>
+
+                                {% elif result.status == "LOW" %}
+                                    <span class="status status-low">
+                                        Low
+                                    </span>
+
+                                {% elif result.status == "NORMAL" %}
+                                    <span class="status status-normal">
+                                        Normal
+                                    </span>
+
+                                {% elif result.status == "ABNORMAL" %}
+                                    <span class="status status-abnormal">
+                                        Abnormal
+                                    </span>
+
+                                {% else %}
+                                    <span class="status status-unknown">
+                                        Unknown
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="card">
+
+            <div class="empty-state">
+
+                <h3>Select a laboratory test</h3>
+
+                <p>
+                    Choose a laboratory test to view its historical measurements.
+                </p>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+{% if trend_data %}
+
+{{ trend_data|json_script:"trend-data" }}
+
+<script>
+
+    const trendData = JSON.parse(
+        document.getElementById("trend-data").textContent
+    );
+
+    const labels = trendData.map(
+        result => result.date
+    );
+
+    const values = trendData.map(
+        result => result.value
+    );
+
+    const unit = trendData[0]?.unit || "";
+
+    const ctx = document
+        .getElementById("trendChart")
+        .getContext("2d");
+
+    new Chart(ctx, {
+
+        type: "line",
+
+        data: {
+
+            labels: labels,
+
+            datasets: [{
+                label: "{{ test_name|escapejs }}",
+
+                data: values,
+
+                tension: 0.3,
+
+                borderWidth: 2,
+
+                pointRadius: 5,
+
+                pointHoverRadius: 7,
+
+                fill: false
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
+            plugins: {
+
+                legend: {
+                    display: true
+                },
+
+                tooltip: {
+
+                    callbacks: {
+
+                        label: function(context) {
+
+                            return (
+                                context.parsed.y +
+                                " " +
+                                unit
+                            );
+
+                        }
+
+                    }
+
+                }
+
+            },
+
+            scales: {
+
+                x: {
+
+                    title: {
+                        display: true,
+                        text: "Date"
+                    }
+
+                },
+
+                y: {
+
+                    title: {
+                        display: true,
+                        text: unit
+                    },
+
+                    beginAtZero: false
+
+                }
+
+            }
+
+        }
+
+    });
+
+</script>
+
+{% endif %}
+
+</body>
+</html>

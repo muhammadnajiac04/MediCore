@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ report.title }} | HealthBridge</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #e8eef0;
+            color: #263238;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 30px;
+            font-weight: 500;
+        }
+
+        .header p {
+            margin-top: 6px;
+            color: #7d898e;
+            font-size: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 18px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 22px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(40, 60, 70, 0.06);
+        }
+
+        .label {
+            color: #8b979c;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 7px;
+        }
+
+        .value {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 20px;
+            background: #e6ff64;
+            color: #46520e;
+            font-size: 12px;
+        }
+
+        .text-box {
+            margin-top: 15px;
+            padding: 20px;
+            background: #f5f8f8;
+            border-radius: 14px;
+            white-space: pre-wrap;
+            line-height: 1.7;
+            font-size: 14px;
+            color: #4b585d;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        /* Laboratory Results */
+
+        .lab-card {
+            margin-top: 20px;
+        }
+
+        .lab-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .lab-header h2 {
+            font-size: 22px;
+            font-weight: 500;
+        }
+
+        .lab-header p {
+            margin-top: 6px;
+            color: #7d898e;
+            font-size: 13px;
+        }
+
+        .result-count {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #edf5e5;
+            color: #5c7f28;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 14px;
+            border: 1px solid #e4eaec;
+        }
+
+        .lab-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        .lab-table th {
+            padding: 14px 16px;
+            background: #f5f8f8;
+            color: #718087;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .lab-table td {
+            padding: 15px 16px;
+            border-top: 1px solid #edf1f2;
+            font-size: 14px;
+            color: #4b585d;
+        }
+
+        .lab-table tbody tr:hover {
+            background: #fafcfc;
+        }
+
+        .test-name {
+            color: #263238;
+            font-weight: 600;
+        }
+
+        .result-value {
+            color: #263238;
+            font-weight: 600;
+        }
+
+        .result-status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-high {
+            background: #ffe5e5;
+            color: #c0392b;
+        }
+
+        .status-low {
+            background: #fff2d9;
+            color: #9a6700;
+        }
+
+        .status-abnormal {
+            background: #fff2d9;
+            color: #9a6700;
+        }
+
+        .status-normal {
+            background: #e5f5e8;
+            color: #32733b;
+        }
+
+        .status-unknown {
+            background: #eef1f2;
+            color: #69777d;
+        }
+
+        .no-results {
+            padding: 35px 20px;
+            text-align: center;
+            background: #f5f8f8;
+            border-radius: 14px;
+            color: #7d898e;
+            font-size: 14px;
+        }
+
+        .info-note {
+            margin-top: 15px;
+            padding: 12px 15px;
+            background: #f5f8f8;
+            border-radius: 12px;
+            color: #7d898e;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 11px 18px;
+            background: #79a833;
+            color: white;
+            text-decoration: none;
+            border-radius: 22px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 800px) {
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 15px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .lab-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .lab-header h2 {
+                font-size: 20px;
+            }
+
+            .result-count {
+                align-self: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>
+            {{ report.title }}
+        </h1>
+
+        <p>
+            Medical report stored in your HealthBridge health record.
+        </p>
+
+    </div>
+
+
+    <!-- REPORT INFORMATION + OCR -->
+
+    <div class="grid">
+
+        <!-- REPORT INFORMATION -->
+
+        <div class="card">
+
+            <div class="label">
+                Report Type
+            </div>
+
+            <div class="value">
+                {{ report.get_report_type_display }}
+            </div>
+
+
+            <div class="label">
+                Report Date
+            </div>
+
+            <div class="value">
+
+                {% if report.report_date %}
+                    {{ report.report_date }}
+                {% else %}
+                    Not provided
+                {% endif %}
+
+            </div>
+
+
+            <div class="label">
+                OCR Status
+            </div>
+
+            <div class="value">
+
+                <span class="status">
+                    {{ report.get_ocr_status_display }}
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- EXTRACTED TEXT -->
+
+        <div class="card">
+
+            <div class="label">
+                OCR Result
+            </div>
+
+            <h2>
+                Extracted Medical Report Text
+            </h2>
+
+            {% if report.extracted_text %}
+
+                <div class="text-box">
+                    {{ report.extracted_text }}
+                </div>
+
+            {% else %}
+
+                <div class="text-box">
+                    No extracted text is available.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- LABORATORY RESULTS -->
+
+    <div class="card lab-card">
+
+        <div class="lab-header">
+
+            <div>
+
+                <h2>
+                    Laboratory Results
+                </h2>
+
+                <p>
+                    Structured results extracted from this medical report.
+                </p>
+
+            </div>
+
+
+            <span class="result-count">
+                {{ laboratory_results|length }} Results
+            </span>
+
+        </div>
+
+
+        {% if laboratory_results %}
+
+            <div class="table-wrapper">
+
+                <table class="lab-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Test</th>
+                            <th>Result</th>
+                            <th>Unit</th>
+                            <th>Reference Range</th>
+                            <th>Status</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for result in laboratory_results %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="test-name">
+                                        {{ result.test_name }}
+                                    </span>
+                                </td>
+
+
+                                <td>
+                                    <span class="result-value">
+                                        {{ result.value }}
+                                    </span>
+                                </td>
+
+
+                                <td>
+                                    {{ result.unit|default:"—" }}
+                                </td>
+
+
+                                <td>
+                                    {{ result.reference_range|default:"—" }}
+                                </td>
+
+
+                                <td>
+
+                                    {% if result.status == "HIGH" %}
+
+                                        <span class="result-status status-high">
+                                            High
+                                        </span>
+
+                                    {% elif result.status == "LOW" %}
+
+                                        <span class="result-status status-low">
+                                            Low
+                                        </span>
+
+                                    {% elif result.status == "ABNORMAL" %}
+
+                                        <span class="result-status status-abnormal">
+                                            Abnormal
+                                        </span>
+
+                                    {% elif result.status == "NORMAL" %}
+
+                                        <span class="result-status status-normal">
+                                            Normal
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="result-status status-unknown">
+                                            Unknown
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <div class="info-note">
+                These laboratory values were extracted from the uploaded
+                medical report. Status labels reflect information available
+                in the extracted report data and are not a medical diagnosis.
+            </div>
+
+
+        {% else %}
+
+            <div class="no-results">
+                No laboratory results were extracted from this report.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- BACK BUTTON -->
+
+    <a
+        href="{% url 'upload_medical_report' %}"
+        class="back-button"
+    >
+        ← Upload Another Report
+    </a>
+
+</div>
+
+</body>
+
+</html>

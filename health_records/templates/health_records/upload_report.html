@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Upload Medical Report | HealthBridge</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #e8eef0;
+            color: #1f2937;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           MAIN LAYOUT
+        ========================= */
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+            padding: 28px;
+            gap: 18px;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            width: 72px;
+            background: #ffffff;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 22px 0;
+            box-shadow: 0 10px 30px rgba(40, 60, 70, 0.08);
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: #d8efbd;
+            color: #547a25;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 35px;
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .nav-item {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9aa5aa;
+            text-decoration: none;
+            font-size: 18px;
+            transition: 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background: #edf5e8;
+            color: #547a25;
+        }
+
+        .nav-item.active {
+            background: #79a833;
+            color: white;
+            box-shadow: 0 8px 18px rgba(121, 168, 51, 0.25);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #dce8c9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #547a25;
+            font-weight: bold;
+        }
+
+        /* =========================
+           CONTENT
+        ========================= */
+
+        .content {
+            flex: 1;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        /* =========================
+           TOP BAR
+        ========================= */
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+        }
+
+        .greeting h1 {
+            font-size: 27px;
+            font-weight: 500;
+            color: #27343a;
+            margin-bottom: 6px;
+        }
+
+        .greeting p {
+            color: #89959a;
+            font-size: 13px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search {
+            width: 260px;
+            height: 42px;
+            border: none;
+            outline: none;
+            border-radius: 22px;
+            padding: 0 18px;
+            background: white;
+            box-shadow: 0 5px 18px rgba(40, 60, 70, 0.05);
+        }
+
+        .upgrade {
+            border: none;
+            background: #111111;
+            color: white;
+            height: 42px;
+            padding: 0 20px;
+            border-radius: 22px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        /* =========================
+           GRID
+        ========================= */
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 14px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 22px;
+            box-shadow: 0 8px 25px rgba(40, 60, 70, 0.06);
+            overflow: hidden;
+        }
+
+        /* =========================
+           HERO
+        ========================= */
+
+        .hero {
+            min-height: 275px;
+            padding: 30px;
+            position: relative;
+            background:
+                linear-gradient(
+                    135deg,
+                    #d6ebd7 0%,
+                    #bfe1e3 55%,
+                    #a9d5df 100%
+                );
+        }
+
+        .hero h2 {
+            font-size: 36px;
+            line-height: 1.05;
+            font-weight: 400;
+            max-width: 330px;
+            color: #ffffff;
+            margin-bottom: 14px;
+        }
+
+        .hero p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            max-width: 310px;
+            line-height: 1.6;
+        }
+
+        .hero-button {
+            position: absolute;
+            bottom: 25px;
+            left: 30px;
+            border: none;
+            background: #111111;
+            color: white;
+            padding: 13px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .hero-info {
+            position: absolute;
+            right: 25px;
+            bottom: 25px;
+            background: rgba(255, 255, 255, 0.75);
+            padding: 12px 16px;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #445157;
+        }
+
+        /* =========================
+           UPLOAD CARD
+        ========================= */
+
+        .upload-card {
+            grid-column: span 2;
+            padding: 28px;
+            background: #f8fcfc;
+        }
+
+        .section-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #879398;
+            margin-bottom: 8px;
+        }
+
+        .upload-card h2 {
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 7px;
+        }
+
+        .upload-description {
+            font-size: 13px;
+            color: #8a969b;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4d5a5f;
+            margin-bottom: 7px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            height: 44px;
+            border: 1px solid #e0e7e8;
+            border-radius: 12px;
+            background: white;
+            padding: 0 13px;
+            outline: none;
+            color: #465257;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #91b95e;
+            box-shadow: 0 0 0 3px rgba(145, 185, 94, 0.12);
+        }
+
+        .upload-button {
+            border: none;
+            background: #79a833;
+            color: white;
+            padding: 13px 24px;
+            border-radius: 24px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .upload-button:hover {
+            background: #668f2a;
+        }
+
+        .error {
+            color: #d9534f;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        /* =========================
+           OCR INFO CARD
+        ========================= */
+
+        .ocr-card {
+            padding: 28px;
+            background: #b9e1ec;
+            position: relative;
+            min-height: 275px;
+        }
+
+        .ocr-card .section-label {
+            color: #55747c;
+        }
+
+        .ocr-card h2 {
+            font-size: 25px;
+            font-weight: 400;
+            color: #314c54;
+            margin-bottom: 12px;
+        }
+
+        .ocr-card p {
+            color: #58747c;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .ocr-icon {
+            display: grid;
+            grid-template-columns: repeat(4, 18px);
+            gap: 7px;
+            margin-top: 22px;
+        }
+
+        .ocr-icon span {
+            width: 18px;
+            height: 18px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .ocr-status {
+            position: absolute;
+            bottom: 25px;
+            left: 28px;
+            background: #e6ff64;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            color: #43520e;
+        }
+
+        /* =========================
+           METRIC CARDS
+        ========================= */
+
+        .metric-card {
+            padding: 23px;
+            min-height: 160px;
+        }
+
+        .metric-title {
+            font-size: 12px;
+            color: #89959a;
+            margin-bottom: 12px;
+        }
+
+        .metric-value {
+            font-size: 34px;
+            font-weight: 400;
+            color: #29363b;
+        }
+
+        .metric-unit {
+            font-size: 12px;
+            color: #9aa5aa;
+        }
+
+        .metric-description {
+            font-size: 11px;
+            color: #9aa5aa;
+            margin-top: 8px;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 1000px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .hero {
+                grid-column: span 2;
+            }
+
+            .upload-card {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .dashboard {
+                padding: 14px;
+            }
+
+            .sidebar {
+                width: 58px;
+            }
+
+            .search {
+                display: none;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero,
+            .upload-card {
+                grid-column: span 1;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .greeting h1 {
+                font-size: 22px;
+            }
+
+            .hero h2 {
+                font-size: 29px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            +
+        </div>
+
+        <nav class="nav">
+
+            <a href="#" class="nav-item active" title="Dashboard">
+                ●
+            </a>
+
+            <a href="#" class="nav-item" title="Health Records">
+                ▣
+            </a>
+
+            <a href="#" class="nav-item" title="Medical Reports">
+                ▤
+            </a>
+
+            <a href="#" class="nav-item" title="Laboratory Results">
+                ◫
+            </a>
+
+            <a href="#" class="nav-item" title="AI Assistant">
+                ◌
+            </a>
+
+            <a href="#" class="nav-item" title="Settings">
+                ⚙
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="nav-item">
+                ↪
+            </div>
+
+            <div class="avatar">
+                U
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div class="greeting">
+                <h1>Hello, {{ request.user.first_name|default:"there" }}!</h1>
+
+                <p>
+                    Manage your health information securely.
+                </p>
+            </div>
+
+            <div class="top-actions">
+
+                <input
+                    type="search"
+                    class="search"
+                    placeholder="Search health information..."
+                >
+
+                <button class="upgrade">
+                    ✦ Health Overview
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD GRID -->
+        <section class="dashboard-grid">
+
+
+            <!-- HERO CARD -->
+            <div class="card hero">
+
+                <h2>
+                    Your Health
+                    Journey Starts Here
+                </h2>
+
+                <p>
+                    Keep your medical reports, health records and
+                    laboratory information organized in one secure place.
+                </p>
+
+                <button class="hero-button">
+                    Upload Report →
+                </button>
+
+                <div class="hero-info">
+                    🔒 Private Health Data
+                </div>
+
+            </div>
+
+
+            <!-- OCR CARD -->
+            <div class="card ocr-card">
+
+                <div class="section-label">
+                    AI Health Intelligence
+                </div>
+
+                <h2>
+                    Smart Report
+                    Processing
+                </h2>
+
+                <p>
+                    HealthBridge can digitize supported medical reports
+                    using OCR and convert their contents into structured
+                    health information.
+                </p>
+
+                <div class="ocr-icon">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <div class="ocr-status">
+                    ✓ OCR Ready
+                </div>
+
+            </div>
+
+
+            <!-- UPLOAD CARD -->
+            <div class="card upload-card">
+
+                <div class="section-label">
+                    Medical Records
+                </div>
+
+                <h2>
+                    Upload Medical Report
+                </h2>
+
+                <p class="upload-description">
+                    Add a medical report to your personal health record.
+                    Supported reports can be processed using OCR.
+                </p>
+
+
+                <form method="post" enctype="multipart/form-data">
+
+                    {% csrf_token %}
+
+                    {% for field in form %}
+
+                        <div class="form-group">
+
+                            {{ field.label_tag }}
+
+                            {{ field }}
+
+                            {% if field.errors %}
+
+                                {% for error in field.errors %}
+
+                                    <div class="error">
+                                        {{ error }}
+                                    </div>
+
+                                {% endfor %}
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+
+                    <button
+                        type="submit"
+                        class="upload-button"
+                    >
+                        Upload & Process Report →
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- REPORT STATUS -->
+            <div class="card metric-card">
+
+                <div class="metric-title">
+                    Medical Reports
+                </div>
+
+                <div class="metric-value">
+                    —
+                </div>
+
+                <div class="metric-description">
+                    Reports stored in your health record
+                </div>
+
+            </div>
+
+
+            <!-- LAB RESULTS -->
+            <div class="card metric-card">
+
+                <div class="metric-title">
+                    Laboratory Results
+                </div>
+
+                <div class="metric-value">
+                    —
+                </div>
+
+                <div class="metric-description">
+                    Structured laboratory measurements
+                </div>
+
+            </div>
+
+
+            <!-- AI STATUS -->
+            <div class="card metric-card">
+
+                <div class="metric-title">
+                    AI Health Assistant
+                </div>
+
+                <div class="metric-value">
+                    AI
+                </div>
+
+                <div class="metric-description">
+                    Health information and report explanations
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

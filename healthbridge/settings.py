@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     'accounts',
+    'health_records',
 ]
 
 AUTH_USER_MODEL = "accounts.User"
