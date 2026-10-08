@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Health Profile | HealthBridge{% endblock %}
+
+{% block page_title %}{{ profile_user.get_full_name|default:profile_user.email }}'s Profile{% endblock %}
+{% block page_subtitle %}Personal vitals, physical metrics, and emergency contacts{% endblock %}
+
+{% block header_actions %}
+    {% if is_own_profile %}
+        <a href="{% url 'profile_edit' %}" class="btn btn-primary">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            Edit Profile
+        </a>
+    {% endif %}
+    <a href="{% url 'patient_dashboard' %}" class="btn btn-outline">← Back to Dashboard</a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+    }
+    @media (max-width: 900px) {
+        .profile-grid { grid-template-columns: 1fr; }
+    }
+    .profile-card {
+        background: var(--surface-card);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        box-shadow: var(--shadow-card);
+        border: 1px solid rgba(226, 232, 240, 0.7);
+    }
+    .card-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text-heading);
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .data-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+    .data-row:last-child { border-bottom: none; }
+    .data-label {
+        font-size: 13px;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+    .data-value {
+        font-size: 14px;
+        color: var(--text-heading);
+        font-weight: 600;
+    }
+    .emergency-highlight-card {
+        background: #fffcfc;
+        border: 1px solid #fee2e2;
+        border-radius: var(--radius-lg);
+        padding: 24px;
+    }
+    .emergency-highlight-card h3 {
+        color: #b91c1c;
+        font-size: 16px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-grid">
+    <div class="profile-card">
+        <div class="card-title">
+            <span>Biological & Physical Vitals</span>
+            {% if is_own_profile %}
+                <a href="{% url 'profile_edit' %}" style="font-size: 13px; color: #2563eb; text-decoration: none;">Update ↗</a>
+            {% endif %}
+        </div>
+
+        {% if profile %}
+            <div class="data-row">
+                <span class="data-label">Blood Group</span>
+                <span class="data-value">
+                    <span class="role-pill patient">{{ profile.blood_group }}</span>
+                </span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Date of Birth</span>
+                <span class="data-value">{{ profile.date_of_birth|date:"F d, Y"|default:"Not specified" }}</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Gender</span>
+                <span class="data-value">{{ profile.get_gender_display|default:"Not specified" }}</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Height</span>
+                <span class="data-value">{% if profile.height %}{{ profile.height }} cm{% else %}Not specified{% endif %}</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Weight</span>
+                <span class="data-value">{% if profile.weight %}{{ profile.weight }} kg{% else %}Not specified{% endif %}</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Profile Created</span>
+                <span class="data-value" style="color: var(--text-muted); font-size: 13px;">{{ profile.created_at|date:"M d, Y" }}</span>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
+                <p>No health profile has been configured for this patient account yet.</p>
+                {% if is_own_profile %}
+                    <a href="{% url 'profile_edit' %}" class="btn btn-primary" style="margin-top: 14px;">Create Health Profile</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div>
+        <div class="emergency-highlight-card">
+            <h3>
+                <span>🚨 Emergency Contact</span>
+            </h3>
+            {% if profile and profile.emergency_contact_name %}
+                <div style="margin-bottom: 12px;">
+                    <div style="font-size: 12px; color: #991b1b; font-weight: 600; text-transform: uppercase;">Designated Contact</div>
+                    <div style="font-size: 16px; font-weight: 700; color: #1e293b; margin-top: 2px;">{{ profile.emergency_contact_name }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: #991b1b; font-weight: 600; text-transform: uppercase;">Direct Phone Line</div>
+                    <a href="tel:{{ profile.emergency_contact_phone }}" style="font-size: 15px; font-weight: 600; color: #0284c7; text-decoration: none; display: inline-block; margin-top: 2px;">
+                        📞 {{ profile.emergency_contact_phone|default:"Phone not provided" }}
+                    </a>
+                </div>
+            {% else %}
+                <p style="font-size: 13px; color: #7f1d1d; margin-bottom: 14px;">
+                    No emergency contact is currently registered. In case of urgent medical necessity, a primary contact is strongly recommended.
+                </p>
+                {% if is_own_profile %}
+                    <a href="{% url 'profile_edit' %}" class="btn btn-danger-light" style="width: 100%; justify-content: center;">
+                        + Set Emergency Contact
+                    </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

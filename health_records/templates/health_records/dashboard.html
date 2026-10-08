@@ -1,0 +1,845 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | HealthBridge Health Intelligence{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block page_title %}Hello, {{ request.user.first_name|default:request.user.username }} 👋{% endblock %}
+{% block page_subtitle %}Here is a comprehensive summary of your health profile and recent records.{% endblock %}
+
+{% block header_actions %}
+    <a href="{% url 'upload_medical_report' %}" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Upload Report
+    </a>
+    <a href="{% url 'laboratory_trend' %}" class="btn btn-outline">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        View Lab Trends
+    </a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Dashboard Grid Layout */
+    .dashboard-container {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    /* Metric Cards Grid */
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+    }
+
+    .metric-card {
+        background: var(--surface-card);
+        border-radius: var(--radius-md);
+        padding: 20px;
+        box-shadow: var(--shadow-card);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border: 1px solid rgba(226, 232, 240, 0.6);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-float);
+    }
+
+    .metric-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+
+    .metric-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .metric-icon-bubble {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .bubble-green { background: #ecfccb; color: #4d7c0f; }
+    .bubble-blue { background: #e0f2fe; color: #0284c7; }
+    .bubble-purple { background: #f3e8ff; color: #7e22ce; }
+    .bubble-amber { background: #fef3c7; color: #b45309; }
+
+    .metric-number {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--text-heading);
+        line-height: 1.1;
+    }
+
+    .metric-footer {
+        margin-top: 8px;
+        font-size: 12px;
+        color: var(--text-subtle);
+    }
+
+    /* Hero / Profile Snapshot */
+    .profile-hero-card {
+        background: linear-gradient(135deg, #d8ecd9 0%, #c3e5e6 55%, #b1dae4 100%);
+        border-radius: var(--radius-lg);
+        padding: 28px 32px;
+        box-shadow: var(--shadow-card);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 24px;
+        position: relative;
+    }
+
+    .profile-info-main h2 {
+        font-size: 24px;
+        font-weight: 600;
+        color: #1e3a40;
+        margin-bottom: 6px;
+    }
+
+    .profile-info-main p {
+        color: #3b5f67;
+        font-size: 14px;
+        max-width: 520px;
+        line-height: 1.5;
+    }
+
+    .profile-vital-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    .vital-chip {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(8px);
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #234248;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .profile-meta-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 12px;
+    }
+
+    .emergency-badge-box {
+        background: #ffffff;
+        padding: 14px 20px;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-subtle);
+        text-align: right;
+    }
+
+    .emergency-title {
+        font-size: 11px;
+        font-weight: 700;
+        color: #dc2626;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 4px;
+    }
+
+    .emergency-contact-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-heading);
+        margin-top: 2px;
+    }
+
+    .emergency-contact-phone {
+        font-size: 13px;
+        color: #0284c7;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    /* Multi-Column Layout */
+    .dashboard-columns {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 20px;
+    }
+
+    @media (max-width: 1080px) {
+        .dashboard-columns {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .column-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    /* Content Cards */
+    .content-card {
+        background: var(--surface-card);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        box-shadow: var(--shadow-card);
+        border: 1px solid rgba(226, 232, 240, 0.6);
+    }
+
+    .card-header-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-header-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .card-header-title h3 {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text-heading);
+    }
+
+    .count-badge {
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 999px;
+    }
+
+    .card-header-link {
+        font-size: 13px;
+        font-weight: 600;
+        color: #2563eb;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .card-header-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Table & List Components */
+    .records-table-container {
+        overflow-x: auto;
+    }
+
+    .records-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .records-table th {
+        text-align: left;
+        padding: 10px 14px;
+        color: var(--text-muted);
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .records-table td {
+        padding: 14px;
+        border-bottom: 1px solid var(--border-subtle);
+        color: var(--text-main);
+        vertical-align: middle;
+    }
+
+    .records-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .records-table tr:hover td {
+        background: #f8fafc;
+    }
+
+    /* Status Pills */
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .status-pill.NORMAL { background: var(--status-normal-bg); color: var(--status-normal-text); }
+    .status-pill.HIGH { background: var(--status-high-bg); color: var(--status-high-text); }
+    .status-pill.LOW { background: var(--status-low-bg); color: var(--status-low-text); }
+    .status-pill.ABNORMAL { background: var(--status-abnormal-bg); color: var(--status-abnormal-text); }
+    .status-pill.UNKNOWN { background: var(--status-unknown-bg); color: var(--status-unknown-text); }
+
+    .status-pill.COMPLETED { background: #dcfce7; color: #166534; }
+    .status-pill.PROCESSING { background: #e0f2fe; color: #0284c7; }
+    .status-pill.PENDING { background: #fef3c7; color: #92400e; }
+    .status-pill.FAILED { background: #fee2e2; color: #b91c1c; }
+
+    /* Medication & History List Items */
+    .medication-card-item {
+        background: var(--surface-muted);
+        border-radius: var(--radius-md);
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid #e8f0f0;
+    }
+
+    .medication-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-heading);
+    }
+
+    .medication-sub {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    .history-card-item {
+        border-left: 3px solid var(--brand-primary);
+        padding: 10px 14px;
+        margin-bottom: 12px;
+        background: #fbfdfc;
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .history-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .history-type-badge {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--brand-dark);
+        background: var(--brand-light);
+        padding: 2px 8px;
+        border-radius: 6px;
+    }
+
+    .history-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-heading);
+        margin-top: 4px;
+    }
+
+    .history-date {
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    .history-desc {
+        font-size: 13px;
+        color: #475569;
+        margin-top: 4px;
+        line-height: 1.4;
+    }
+
+    /* Empty States */
+    .empty-placeholder {
+        padding: 32px 16px;
+        text-align: center;
+        color: var(--text-muted);
+        background: var(--surface-muted);
+        border-radius: var(--radius-md);
+        border: 1px dashed var(--border-light);
+    }
+
+    .empty-placeholder svg {
+        width: 38px;
+        height: 38px;
+        stroke: #94a3b8;
+        margin-bottom: 8px;
+    }
+
+    .empty-placeholder p {
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
+
+    /* Safety Disclaimer */
+    .disclaimer-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--radius-md);
+        padding: 14px 18px;
+        font-size: 12px;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        line-height: 1.5;
+    }
+
+    .disclaimer-icon {
+        width: 24px;
+        height: 24px;
+        color: #94a3b8;
+        flex-shrink: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+
+    <!-- 1. PROFILE SNAPSHOT / HERO BANNER -->
+    <section class="profile-hero-card">
+        <div class="profile-info-main">
+            <h2>
+                {% if dashboard.patient_profile %}
+                    {{ request.user.get_full_name|default:request.user.email }}
+                {% else %}
+                    Welcome to your HealthBridge Space
+                {% endif %}
+            </h2>
+            <p>
+                {% if dashboard.patient_profile %}
+                    Personal profile recorded. Blood group, emergency information, and clinical metrics are synchronized.
+                {% else %}
+                    You have not completed your medical profile yet. Adding your basic vitals and emergency contact helps ensure critical readiness.
+                {% endif %}
+            </p>
+
+            <div class="profile-vital-chips">
+                {% if dashboard.patient_profile.blood_group and dashboard.patient_profile.blood_group != "UNKNOWN" %}
+                    <div class="vital-chip">
+                        <span>🩸 Blood Group:</span>
+                        <strong>{{ dashboard.patient_profile.blood_group }}</strong>
+                    </div>
+                {% else %}
+                    <div class="vital-chip" style="opacity: 0.85;">
+                        <span>🩸 Blood:</span>
+                        <em>Not recorded</em>
+                    </div>
+                {% endif %}
+
+                {% if dashboard.patient_profile.date_of_birth %}
+                    <div class="vital-chip">
+                        <span>🎂 DOB:</span>
+                        <strong>{{ dashboard.patient_profile.date_of_birth|date:"M d, Y" }}</strong>
+                    </div>
+                {% endif %}
+
+                {% if dashboard.patient_profile.gender %}
+                    <div class="vital-chip">
+                        <span>⚧ Gender:</span>
+                        <strong>{{ dashboard.patient_profile.get_gender_display }}</strong>
+                    </div>
+                {% endif %}
+
+                {% if dashboard.patient_profile.height %}
+                    <div class="vital-chip">
+                        <span>📏 Height:</span>
+                        <strong>{{ dashboard.patient_profile.height }} cm</strong>
+                    </div>
+                {% endif %}
+
+                {% if dashboard.patient_profile.weight %}
+                    <div class="vital-chip">
+                        <span>⚖️ Weight:</span>
+                        <strong>{{ dashboard.patient_profile.weight }} kg</strong>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="profile-meta-actions">
+            {% if dashboard.has_emergency_contact %}
+                <div class="emergency-badge-box">
+                    <div class="emergency-title">
+                        <span>🚨 Emergency Contact</span>
+                    </div>
+                    <div class="emergency-contact-name">
+                        {{ dashboard.patient_profile.emergency_contact_name }}
+                    </div>
+                    <a href="tel:{{ dashboard.patient_profile.emergency_contact_phone }}" class="emergency-contact-phone">
+                        {{ dashboard.patient_profile.emergency_contact_phone }}
+                    </a>
+                </div>
+            {% else %}
+                <div class="emergency-badge-box" style="border: 1px dashed #fca5a5;">
+                    <div class="emergency-title" style="color: #b91c1c;">
+                        <span>⚠️ Emergency Alert</span>
+                    </div>
+                    <div style="font-size: 12px; color: #7f1d1d; margin-top: 2px;">
+                        No emergency contact set
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- 2. HIGH-LEVEL HEALTH METRICS -->
+    <section class="metrics-grid">
+        
+        <div class="metric-card">
+            <div class="metric-header">
+                <span class="metric-label">Medical Reports</span>
+                <div class="metric-icon-bubble bubble-green">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                </div>
+            </div>
+            <div class="metric-number">{{ dashboard.total_reports_count }}</div>
+            <div class="metric-footer">Uploaded medical files</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-header">
+                <span class="metric-label">Lab Results</span>
+                <div class="metric-icon-bubble bubble-blue">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="metric-number">{{ dashboard.total_lab_results_count }}</div>
+            <div class="metric-footer">Structured clinical values</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-header">
+                <span class="metric-label">Active Meds</span>
+                <div class="metric-icon-bubble bubble-purple">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"></path>
+                        <line x1="8.5" y1="8.5" x2="15.5" y2="15.5"></line>
+                    </svg>
+                </div>
+            </div>
+            <div class="metric-number">{{ dashboard.active_medications_count }}</div>
+            <div class="metric-footer">Ongoing prescription medications</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-header">
+                <span class="metric-label">Notable Lab Flags</span>
+                <div class="metric-icon-bubble bubble-amber">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                </div>
+            </div>
+            <div class="metric-number" style="{% if dashboard.abnormal_lab_results_count > 0 %}color: #b45309;{% endif %}">
+                {{ dashboard.abnormal_lab_results_count }}
+            </div>
+            <div class="metric-footer">High / low / abnormal values</div>
+        </div>
+
+    </section>
+
+    <!-- 3. MAIN DASHBOARD CONTENT (2 COLUMNS) -->
+    <div class="dashboard-columns">
+        
+        <!-- LEFT COLUMN: RECENT REPORTS & LAB RESULTS -->
+        <div class="column-stack">
+            
+            <!-- RECENT LABORATORY RESULTS -->
+            <section class="content-card">
+                <div class="card-header-bar">
+                    <div class="card-header-title">
+                        <h3>Recent Laboratory Results</h3>
+                        <span class="count-badge">{{ dashboard.recent_laboratory_results|length }}</span>
+                    </div>
+                    <div style="display:flex; gap:12px; align-items:center;">
+                        <a href="{% url 'laboratory_result_list' %}" class="card-header-link">View All</a>
+                        <a href="{% url 'laboratory_trend' %}" class="card-header-link">Analyze Trends →</a>
+                    </div>
+                </div>
+
+                {% if dashboard.recent_laboratory_results %}
+                    <div class="records-table-container">
+                        <table class="records-table">
+                            <thead>
+                                <tr>
+                                    <th>Test Name</th>
+                                    <th>Value</th>
+                                    <th>Reference Range</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Trend</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for res in dashboard.recent_laboratory_results %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ res.test_name }}</strong>
+                                        </td>
+                                        <td>
+                                            <strong>{{ res.value|floatformat:"-2" }}</strong> <span style="color:var(--text-muted); font-size:12px;">{{ res.unit }}</span>
+                                        </td>
+                                        <td style="color:var(--text-muted);">
+                                            {{ res.reference_range|default:"—" }}
+                                        </td>
+                                        <td>
+                                            <span class="status-pill {{ res.status }}">
+                                                {{ res.status }}
+                                            </span>
+                                        </td>
+                                        <td style="color:var(--text-muted);">
+                                            {{ res.result_date|default:res.source_report.report_date|default:"—" }}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'laboratory_trend' %}?test={{ res.test_name|urlencode }}" class="card-header-link" title="View trend for {{ res.test_name }}">
+                                                📊
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-placeholder">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.5L19 7.5V19a2 2 0 0 1-2 2Z"></path>
+                        </svg>
+                        <p>No structured laboratory measurements recorded yet.</p>
+                        <a href="{% url 'upload_medical_report' %}" class="btn btn-primary" style="font-size:12px; padding:6px 14px;">
+                            Upload Lab Report
+                        </a>
+                    </div>
+                {% endif %}
+            </section>
+
+            <!-- RECENT MEDICAL REPORTS -->
+            <section class="content-card">
+                <div class="card-header-bar">
+                    <div class="card-header-title">
+                        <h3>Recent Medical Reports</h3>
+                        <span class="count-badge">{{ dashboard.recent_reports|length }}</span>
+                    </div>
+                    <div style="display:flex; gap:12px; align-items:center;">
+                        <a href="{% url 'medical_report_list' %}" class="card-header-link">View All</a>
+                        <a href="{% url 'upload_medical_report' %}" class="card-header-link">+ Add Report</a>
+                    </div>
+                </div>
+
+                {% if dashboard.recent_reports %}
+                    <div class="records-table-container">
+                        <table class="records-table">
+                            <thead>
+                                <tr>
+                                    <th>Report Title</th>
+                                    <th>Category</th>
+                                    <th>Date</th>
+                                    <th>OCR Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for report in dashboard.recent_reports %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ report.title }}</strong>
+                                        </td>
+                                        <td>
+                                            <span style="font-size:12px; color:var(--text-muted);">
+                                                {{ report.get_report_type_display }}
+                                            </span>
+                                        </td>
+                                        <td style="color:var(--text-muted);">
+                                            {{ report.report_date|default:report.created_at|date:"M d, Y" }}
+                                        </td>
+                                        <td>
+                                            <span class="status-pill {{ report.ocr_status }}">
+                                                {{ report.get_ocr_status_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'medical_report_detail' report.id %}" class="btn btn-outline" style="padding: 4px 10px; font-size:12px;">
+                                                View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-placeholder">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+                            <path d="M3 9h18"></path>
+                            <path d="M9 21V9"></path>
+                        </svg>
+                        <p>No medical reports uploaded yet.</p>
+                        <a href="{% url 'upload_medical_report' %}" class="btn btn-primary" style="font-size:12px; padding:6px 14px;">
+                            Upload Report
+                        </a>
+                    </div>
+                {% endif %}
+            </section>
+
+        </div>
+
+        <!-- RIGHT COLUMN: MEDICATIONS, MEDICAL HISTORY & QUICK ACTIONS -->
+        <div class="column-stack">
+            
+            <!-- ACTIVE MEDICATIONS -->
+            <section class="content-card">
+                <div class="card-header-bar">
+                    <div class="card-header-title">
+                        <h3>Active Medications</h3>
+                        <span class="count-badge">{{ dashboard.active_medications|length }}</span>
+                    </div>
+                    <div style="display:flex; gap:12px; align-items:center;">
+                        <a href="{% url 'medication_list' %}" class="card-header-link">View All</a>
+                        <a href="{% url 'medication_create' %}" class="card-header-link">+ Add</a>
+                    </div>
+                </div>
+
+                {% if dashboard.active_medications %}
+                    {% for med in dashboard.active_medications %}
+                        <div class="medication-card-item">
+                            <div>
+                                <div class="medication-title">{{ med.name }}</div>
+                                <div class="medication-sub">
+                                    {{ med.dosage|default:"Dosage unspecified" }}
+                                    {% if med.frequency %} • {{ med.frequency }}{% endif %}
+                                </div>
+                            </div>
+                            <span class="status-pill NORMAL">Active</span>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-placeholder">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"></path>
+                        </svg>
+                        <p>No active medications on record.</p>
+                    </div>
+                {% endif %}
+            </section>
+
+            <!-- MEDICAL HISTORY -->
+            <section class="content-card">
+                <div class="card-header-bar">
+                    <div class="card-header-title">
+                        <h3>Medical History</h3>
+                        <span class="count-badge">{{ dashboard.medical_history|length }}</span>
+                    </div>
+                    <div style="display:flex; gap:12px; align-items:center;">
+                        <a href="{% url 'medical_history_list' %}" class="card-header-link">View All</a>
+                        <a href="{% url 'medical_history_create' %}" class="card-header-link">+ Add</a>
+                    </div>
+                </div>
+
+                {% if dashboard.medical_history %}
+                    {% for item in dashboard.medical_history %}
+                        <div class="history-card-item">
+                            <div class="history-title-row">
+                                <span class="history-type-badge">{{ item.get_history_type_display }}</span>
+                                {% if item.event_date %}
+                                    <span class="history-date">{{ item.event_date|date:"M Y" }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="history-title">{{ item.title }}</div>
+                            {% if item.description %}
+                                <div class="history-desc">{{ item.description }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-placeholder">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                        </svg>
+                        <p>No medical events recorded yet.</p>
+                    </div>
+                {% endif %}
+            </section>
+
+            <!-- QUICK SHORTCUTS & RESOURCES -->
+            <section class="content-card" style="background: linear-gradient(180deg, #ffffff 0%, #f9fbfb 100%);">
+                <h4 style="font-size:14px; color:var(--text-muted); margin-bottom:12px; text-transform:uppercase; letter-spacing:0.04em;">
+                    Quick Actions
+                </h4>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <a href="{% url 'upload_medical_report' %}" class="btn btn-outline" style="justify-content:flex-start;">
+                        📄 Upload a New Medical Report
+                    </a>
+                    <a href="{% url 'laboratory_trend' %}" class="btn btn-outline" style="justify-content:flex-start;">
+                        📈 Analyze Laboratory Trends
+                    </a>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <!-- 4. CLINICAL SAFETY DISCLAIMER -->
+    <div class="disclaimer-box">
+        <svg class="disclaimer-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span>
+            <strong>HealthBridge Safety Notice:</strong> All laboratory values, extracted OCR records, and AI summaries are provided strictly for informational and personal tracking purposes. They do not constitute a medical diagnosis or clinical treatment plan. Please consult a licensed healthcare professional for any medical advice or emergency care.
+        </span>
+    </div>
+
+</div>
+{% endblock %}

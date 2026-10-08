@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Health Profile | HealthBridge{% endblock %}
+
+{% block page_title %}Personal Health Profile{% endblock %}
+{% block page_subtitle %}Update your biological vitals and emergency contact information{% endblock %}
+
+{% block header_actions %}
+    <a href="{% url 'profile_detail' %}" class="btn btn-outline">Cancel</a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 760px;
+        margin: 0 auto;
+        background: var(--surface-card);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        box-shadow: var(--shadow-card);
+        border: 1px solid rgba(226, 232, 240, 0.7);
+    }
+    .form-section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-heading);
+        margin: 24px 0 16px 0;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+    .form-section-title:first-of-type { margin-top: 0; }
+    .form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    @media (max-width: 600px) {
+        .form-grid-2 { grid-template-columns: 1fr; }
+    }
+    .form-group {
+        margin-bottom: 18px;
+    }
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-heading);
+        margin-bottom: 6px;
+    }
+    .form-control, .form-select {
+        width: 100%;
+        height: 44px;
+        border: 1px solid var(--border-light);
+        border-radius: 12px;
+        padding: 0 14px;
+        font-size: 14px;
+        color: var(--text-main);
+        background: #ffffff;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--brand-primary);
+        box-shadow: 0 0 0 3px rgba(121, 168, 51, 0.15);
+    }
+    .field-error {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-subtle);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form-section-title">Physical & Biological Vitals</div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label for="{{ form.date_of_birth.id_for_label }}">Date of Birth</label>
+                {{ form.date_of_birth }}
+                {% if form.date_of_birth.errors %}<div class="field-error">{{ form.date_of_birth.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.gender.id_for_label }}">Gender</label>
+                {{ form.gender }}
+                {% if form.gender.errors %}<div class="field-error">{{ form.gender.errors.0 }}</div>{% endif %}
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label for="{{ form.blood_group.id_for_label }}">Blood Group</label>
+                {{ form.blood_group }}
+                {% if form.blood_group.errors %}<div class="field-error">{{ form.blood_group.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.height.id_for_label }}">Height (cm)</label>
+                {{ form.height }}
+                {% if form.height.errors %}<div class="field-error">{{ form.height.errors.0 }}</div>{% endif %}
+            </div>
+        </div>
+
+        <div class="form-group" style="max-width: 50%;">
+            <label for="{{ form.weight.id_for_label }}">Weight (kg)</label>
+            {{ form.weight }}
+            {% if form.weight.errors %}<div class="field-error">{{ form.weight.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-section-title">Designated Emergency Contact</div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label for="{{ form.emergency_contact_name.id_for_label }}">Emergency Contact Name</label>
+                {{ form.emergency_contact_name }}
+                {% if form.emergency_contact_name.errors %}<div class="field-error">{{ form.emergency_contact_name.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.emergency_contact_phone.id_for_label }}">Emergency Contact Phone</label>
+                {{ form.emergency_contact_phone }}
+                {% if form.emergency_contact_phone.errors %}<div class="field-error">{{ form.emergency_contact_phone.errors.0 }}</div>{% endif %}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="{% url 'profile_detail' %}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Medical History | HealthBridge{% endblock %}
+{% block nav_history %}active{% endblock %}
+
+{% block page_title %}Medical History{% endblock %}
+{% block page_subtitle %}Chronic conditions, prior surgeries, hospitalizations, and major medical events{% endblock %}
+
+{% block header_actions %}
+    {% if is_owner %}
+        <a href="{% url 'medical_history_create' %}" class="btn btn-primary">
+            + Record Medical Event
+        </a>
+    {% endif %}
+    <a href="{% url 'patient_dashboard' %}" class="btn btn-outline">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; flex-direction:column; gap:20px;">
+
+    <!-- Filter & Search Bar -->
+    <div style="background:var(--surface-card); border-radius:var(--radius-md); padding:16px 20px; box-shadow:var(--shadow-card); border:1px solid rgba(226,232,240,0.6);">
+        <form method="get" style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search diagnosis, surgery, notes..." 
+                   style="flex:1; min-width:200px; height:42px; border:1px solid var(--border-light); border-radius:10px; padding:0 14px; font-size:13px;">
+            
+            <select name="type" style="height:42px; border:1px solid var(--border-light); border-radius:10px; padding:0 14px; font-size:13px; background:#fff;">
+                <option value="">All Categories</option>
+                {% for code, label in type_choices %}
+                    <option value="{{ code }}" {% if history_type == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn btn-dark" style="height:42px; border-radius:10px;">Filter</button>
+            {% if query or history_type %}
+                <a href="{% url 'medical_history_list' %}" class="btn btn-outline" style="height:42px; border-radius:10px;">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- History Items List -->
+    {% if history_items %}
+        <div style="display:flex; flex-direction:column; gap:14px;">
+            {% for item in history_items %}
+                <div style="background:var(--surface-card); border-radius:var(--radius-md); padding:20px 24px; box-shadow:var(--shadow-card); border:1px solid rgba(226,232,240,0.6); display:flex; justify-content:space-between; align-items:flex-start; gap:16px;">
+                    <div style="flex:1;">
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+                            <span class="role-pill patient">{{ item.get_history_type_display }}</span>
+                            {% if item.event_date %}
+                                <span style="font-size:12px; color:var(--text-muted);">Occurred: {{ item.event_date|date:"F d, Y" }}</span>
+                            {% endif %}
+                        </div>
+                        <h3 style="font-size:17px; font-weight:600; color:var(--text-heading); margin-bottom:8px;">{{ item.title }}</h3>
+                        {% if item.description %}
+                            <p style="font-size:13px; color:var(--text-main); line-height:1.6; white-space:pre-wrap;">{{ item.description }}</p>
+                        {% endif %}
+                    </div>
+
+                    {% if is_owner %}
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <a href="{% url 'medical_history_update' item.id %}" class="btn btn-outline" style="padding:6px 12px; font-size:12px;">Edit</a>
+                            <form method="post" action="{% url 'medical_history_delete' item.id %}" onsubmit="return confirm('Permanently remove this medical history entry?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger-light" style="padding:6px 12px; font-size:12px;">Delete</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="background:var(--surface-card); border-radius:var(--radius-lg); padding:48px 24px; text-align:center; box-shadow:var(--shadow-card);">
+            <div style="font-size:36px; margin-bottom:12px;">📋</div>
+            <h3 style="font-size:18px; font-weight:600; margin-bottom:6px;">No Medical History Recorded</h3>
+            <p style="font-size:13px; color:var(--text-muted); max-width:440px; margin:0 auto 18px auto;">
+                Keep your doctors informed by tracking diagnoses, surgeries, or hospital stays.
+            </p>
+            {% if is_owner %}
+                <a href="{% url 'medical_history_create' %}" class="btn btn-primary">+ Add First Entry</a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Laboratory Results | HealthBridge{% endblock %}
+{% block nav_labs %}active{% endblock %}
+
+{% block page_title %}Laboratory Results{% endblock %}
+{% block page_subtitle %}Comprehensive inventory of structured laboratory measurements, reference ranges, and flags{% endblock %}
+
+{% block header_actions %}
+    <a href="{% url 'laboratory_trend' %}" class="btn btn-primary">
+        📈 Trend Analysis
+    </a>
+    <a href="{% url 'patient_dashboard' %}" class="btn btn-outline">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; flex-direction:column; gap:20px;">
+
+    <!-- Filter & Search Bar -->
+    <div style="background:var(--surface-card); border-radius:var(--radius-md); padding:16px 20px; box-shadow:var(--shadow-card); border:1px solid rgba(226,232,240,0.6);">
+        <form method="get" style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search test name (e.g. Glucose, Hemoglobin)..." 
+                   style="flex:1; min-width:220px; height:42px; border:1px solid var(--border-light); border-radius:10px; padding:0 14px; font-size:13px;">
+            
+            <select name="status" style="height:42px; border:1px solid var(--border-light); border-radius:10px; padding:0 14px; font-size:13px; background:#fff;">
+                <option value="">All Statuses</option>
+                {% for code, label in status_choices %}
+                    <option value="{{ code }}" {% if status == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn btn-dark" style="height:42px; border-radius:10px;">Filter</button>
+            {% if query or status %}
+                <a href="{% url 'laboratory_result_list' %}" class="btn btn-outline" style="height:42px; border-radius:10px;">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Results Table Card -->
+    <div style="background:var(--surface-card); border-radius:var(--radius-lg); padding:24px; box-shadow:var(--shadow-card); border:1px solid rgba(226,232,240,0.6);">
+        {% if page_obj.object_list %}
+            <div class="records-table-container">
+                <table class="records-table">
+                    <thead>
+                        <tr>
+                            <th>Test Name</th>
+                            <th>Value</th>
+                            <th>Reference Range</th>
+                            <th>Status Flag</th>
+                            <th>Measurement Date</th>
+                            <th>Source Report</th>
+                            <th>Trend</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for res in page_obj %}
+                            <tr>
+                                <td>
+                                    <strong>{{ res.test_name }}</strong>
+                                </td>
+                                <td>
+                                    <strong>{{ res.value|floatformat:"-2" }}</strong>
+                                    <span style="color:var(--text-muted); font-size:12px;">{{ res.unit }}</span>
+                                </td>
+                                <td style="color:var(--text-muted);">
+                                    {{ res.reference_range|default:"—" }}
+                                </td>
+                                <td>
+                                    <span class="status-pill {{ res.status }}">
+                                        {{ res.status }}
+                                    </span>
+                                </td>
+                                <td style="color:var(--text-muted);">
+                                    {{ res.result_date|default:res.source_report.report_date|default:"—" }}
+                                </td>
+                                <td>
+                                    <a href="{% url 'medical_report_detail' res.source_report.id %}" style="font-size:12px; color:#2563eb; text-decoration:none;">
+                                        {{ res.source_report.title|truncatechars:28 }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'laboratory_trend' %}?test={{ res.test_name|urlencode }}" class="btn btn-outline" style="padding:3px 8px; font-size:11px;" title="View trend for {{ res.test_name }}">
+                                        📊 View Trend
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+                <div style="display:flex; justify-content:center; gap:8px; margin-top:20px; align-items:center;">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status %}&status={{ status }}{% endif %}" class="btn btn-outline" style="padding:6px 12px; font-size:12px;">Previous</a>
+                    {% endif %}
+                    <span style="font-size:12px; color:var(--text-muted);">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status %}&status={{ status }}{% endif %}" class="btn btn-outline" style="padding:6px 12px; font-size:12px;">Next</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+        {% else %}
+            <div style="text-align:center; padding:48px 24px; color:var(--text-muted);">
+                <div style="font-size:36px; margin-bottom:12px;">🧪</div>
+                <h3 style="font-size:18px; font-weight:600; margin-bottom:6px;">No Laboratory Results Found</h3>
+                <p style="font-size:13px; max-width:440px; margin:0 auto 16px auto;">
+                    Upload diagnostic blood or urine reports to automatically extract and structure your clinical laboratory results.
+                </p>
+                {% if is_owner %}
+                    <a href="{% url 'upload_medical_report' %}" class="btn btn-primary">+ Upload Lab Report</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Medications | HealthBridge{% endblock %}
+{% block nav_medications %}active{% endblock %}
+
+{% block page_title %}Medications{% endblock %}
+{% block page_subtitle %}Manage current prescription regimens and historical medication records{% endblock %}
+
+{% block header_actions %}
+    {% if is_owner %}
+        <a href="{% url 'medication_create' %}" class="btn btn-primary">
+            + Add Medication
+        </a>
+    {% endif %}
+    <a href="{% url 'patient_dashboard' %}" class="btn btn-outline">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; flex-direction:column; gap:24px;">
+
+    <!-- ACTIVE MEDICATIONS SECTION -->
+    <div style="background:var(--surface-card); border-radius:var(--radius-lg); padding:24px; box-shadow:var(--shadow-card); border:1px solid rgba(226,232,240,0.6);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid var(--border-subtle);">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <h3 style="font-size:18px; font-weight:600; color:var(--text-heading);">Active Prescriptions</h3>
+                <span class="count-badge" style="background:#dcfce7; color:#166534;">{{ active_medications|length }}</span>
+            </div>
+            {% if is_owner %}
+                <a href="{% url 'medication_create' %}" class="btn btn-outline" style="font-size:12px; padding:6px 12px;">+ New Medication</a>
+            {% endif %}
+        </div>
+
+        {% if active_medications %}
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:14px;">
+                {% for med in active_medications %}
+                    <div style="background:var(--surface-muted); border-radius:var(--radius-md); padding:18px; border:1px solid #e2ecec; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                                <h4 style="font-size:16px; font-weight:700; color:var(--text-heading);">{{ med.name }}</h4>
+                                <span class="status-pill NORMAL">Active</span>
+                            </div>
+                            <div style="font-size:13px; font-weight:600; color:var(--brand-dark); margin-top:4px;">
+                                {{ med.dosage|default:"Dosage unlisted" }} {% if med.frequency %} • {{ med.frequency }}{% endif %}
+                            </div>
+                            {% if med.start_date %}
+                                <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+                                    Started: {{ med.start_date|date:"M d, Y" }}
+                                </div>
+                            {% endif %}
+                            {% if med.notes %}
+                                <div style="font-size:12px; color:#475569; margin-top:8px; line-height:1.4; background:#fff; padding:8px 10px; border-radius:8px; border:1px solid #edf2f4;">
+                                    {{ med.notes }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {% if is_owner %}
+                            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px; border-top:1px solid #e0ebeb; padding-top:10px;">
+                                <form method="post" action="{% url 'medication_toggle_status' med.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline" style="padding:4px 10px; font-size:11px;">Mark Inactive</button>
+                                </form>
+                                <a href="{% url 'medication_update' med.id %}" class="btn btn-outline" style="padding:4px 10px; font-size:11px;">Edit</a>
+                                <form method="post" action="{% url 'medication_delete' med.id %}" onsubmit="return confirm('Remove {{ med.name }} permanently?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger-light" style="padding:4px 10px; font-size:11px;">Delete</button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align:center; padding:32px 16px; color:var(--text-muted);">
+                <p style="font-size:13px;">No active medications currently registered.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- INACTIVE / HISTORICAL MEDICATIONS -->
+    {% if inactive_medications %}
+        <div style="background:var(--surface-card); border-radius:var(--radius-lg); padding:24px; box-shadow:var(--shadow-card); border:1px solid rgba(226,232,240,0.6);">
+            <div style="margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border-subtle); display:flex; align-items:center; gap:8px;">
+                <h3 style="font-size:16px; font-weight:600; color:var(--text-muted);">Discontinued / Completed Medications</h3>
+                <span class="count-badge">{{ inactive_medications|length }}</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
+                {% for med in inactive_medications %}
+                    <div style="background:#fcfdfd; border-radius:var(--radius-md); padding:14px; border:1px solid #e9efef; opacity:0.85;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <strong>{{ med.name }}</strong>
+                            <span class="status-pill UNKNOWN">Inactive</span>
+                        </div>
+                        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                            {{ med.dosage }} {% if med.frequency %} • {{ med.frequency }}{% endif %}
+                        </div>
+                        {% if med.end_date %}
+                            <div style="font-size:11px; color:#94a3b8; margin-top:4px;">Discontinued: {{ med.end_date|date:"M d, Y" }}</div>
+                        {% endif %}
+
+                        {% if is_owner %}
+                            <div style="display:flex; gap:6px; margin-top:10px;">
+                                <form method="post" action="{% url 'medication_toggle_status' med.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline" style="padding:3px 8px; font-size:11px;">Reactivate</button>
+                                </form>
+                                <a href="{% url 'medication_update' med.id %}" class="btn btn-outline" style="padding:3px 8px; font-size:11px;">Edit</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

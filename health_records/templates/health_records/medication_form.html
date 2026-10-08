@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action }} Medication | HealthBridge{% endblock %}
+{% block nav_medications %}active{% endblock %}
+
+{% block page_title %}{{ action }} Prescription Medication{% endblock %}
+{% block page_subtitle %}Track active treatments, dosages, frequencies, and duration{% endblock %}
+
+{% block header_actions %}
+    <a href="{% url 'medication_list' %}" class="btn btn-outline">Cancel</a>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:700px; margin:0 auto; background:var(--surface-card); border-radius:var(--radius-lg); padding:32px; box-shadow:var(--shadow-card); border:1px solid rgba(226,232,240,0.6);">
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div style="margin-bottom:18px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Medication Name</label>
+            {{ form.name }}
+            {% if form.name.errors %}<div style="color:#dc2626; font-size:12px; margin-top:4px;">{{ form.name.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px;">
+            <div>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Dosage</label>
+                {{ form.dosage }}
+                {% if form.dosage.errors %}<div style="color:#dc2626; font-size:12px; margin-top:4px;">{{ form.dosage.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Frequency / Regimen</label>
+                {{ form.frequency }}
+                {% if form.frequency.errors %}<div style="color:#dc2626; font-size:12px; margin-top:4px;">{{ form.frequency.errors.0 }}</div>{% endif %}
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px;">
+            <div>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Start Date</label>
+                {{ form.start_date }}
+                {% if form.start_date.errors %}<div style="color:#dc2626; font-size:12px; margin-top:4px;">{{ form.start_date.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">End Date (if course is fixed)</label>
+                {{ form.end_date }}
+                {% if form.end_date.errors %}<div style="color:#dc2626; font-size:12px; margin-top:4px;">{{ form.end_date.errors.0 }}</div>{% endif %}
+            </div>
+        </div>
+
+        <div style="margin-bottom:18px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Special Instructions / Prescriber Notes</label>
+            {{ form.notes }}
+            {% if form.notes.errors %}<div style="color:#dc2626; font-size:12px; margin-top:4px;">{{ form.notes.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:24px; padding:12px 14px; background:var(--surface-muted); border-radius:10px;">
+            {{ form.is_active }}
+            <label for="{{ form.is_active.id_for_label }}" style="font-size:13px; font-weight:600; cursor:pointer;">
+                This is a currently active medication regimen
+            </label>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:12px; border-top:1px solid var(--border-subtle); padding-top:20px;">
+            <a href="{% url 'medication_list' %}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Medication</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

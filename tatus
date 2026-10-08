@@ -1,0 +1,24 @@
+warning: in the working copy of 'accounts/tests.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'accounts/urls.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'accounts/views.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'health_records/forms.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'health_records/services/dashboard_service.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'health_records/services/ocr.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'health_records/templates/health_records/dashboard.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'health_records/tests.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'health_records/urls.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'health_records/views.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'healthbridge/urls.py', LF will be replaced by CRLF the next time Git touches it
+ accounts/tests.py                                  |  85 [32m++[m[31m-[m
+ accounts/urls.py                                   |   9 [32m+[m[31m-[m
+ accounts/views.py                                  |  68 [32m+[m[31m-[m
+ health_records/forms.py                            | 139 [32m+++[m[31m-[m
+ health_records/services/dashboard_service.py       |  44 [32m+[m[31m-[m
+ health_records/services/ocr.py                     | 156 [32m++[m[31m--[m
+ .../templates/health_records/dashboard.html        | 845 [32m+++++++++++++++++++++[m
+ health_records/tests.py                            | 298 [32m+++++++[m[31m-[m
+ health_records/urls.py                             |  66 [32m+[m[31m-[m
+ health_records/views.py                            | 390 [32m+++++++++[m[31m-[m
+ healthbridge/settings.py                           |  12 [32m+[m[31m-[m
+ healthbridge/urls.py                               |  10 [32m+[m[31m-[m
+ 12 files changed, 1975 insertions(+), 147 deletions(-)

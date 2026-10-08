@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HealthBridge | Personal Health Intelligence{% endblock %}</title>
+    
+    <!-- Modern Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg-canvas: #e8eef0;
+            --surface-card: #ffffff;
+            --surface-muted: #f4f8f8;
+            --text-main: #1f2937;
+            --text-heading: #1e293b;
+            --text-muted: #64748b;
+            --text-subtle: #89959a;
+            --brand-primary: #79a833;
+            --brand-primary-hover: #668f2a;
+            --brand-dark: #547a25;
+            --brand-light: #d8efbd;
+            --brand-accent: #2563eb;
+            --border-light: #e2e8f0;
+            --border-subtle: #edf2f4;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 10px;
+            --shadow-subtle: 0 4px 14px rgba(40, 60, 70, 0.04);
+            --shadow-card: 0 8px 25px rgba(40, 60, 70, 0.06);
+            --shadow-float: 0 14px 34px rgba(40, 60, 70, 0.10);
+            --status-normal-bg: #dcfce7;
+            --status-normal-text: #166534;
+            --status-high-bg: #fee2e2;
+            --status-high-text: #b91c1c;
+            --status-low-bg: #fef3c7;
+            --status-low-text: #92400e;
+            --status-abnormal-bg: #fef3c7;
+            --status-abnormal-text: #92400e;
+            --status-unknown-bg: #f1f5f9;
+            --status-unknown-text: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-canvas);
+            color: var(--text-main);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* App Wrapper */
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+            padding: 24px;
+            gap: 20px;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 82px;
+            background: var(--surface-card);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 22px 12px;
+            box-shadow: var(--shadow-card);
+            position: sticky;
+            top: 24px;
+            height: calc(100vh - 48px);
+            z-index: 100;
+            transition: all 0.25s ease;
+        }
+
+        .logo-mark {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: var(--brand-light);
+            color: var(--brand-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            text-decoration: none;
+            margin-bottom: 28px;
+            box-shadow: 0 4px 12px rgba(121, 168, 51, 0.2);
+            transition: transform 0.2s ease;
+        }
+
+        .logo-mark:hover {
+            transform: scale(1.05);
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            flex: 1;
+        }
+
+        .nav-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #839197;
+            text-decoration: none;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn svg {
+            width: 22px;
+            height: 22px;
+            stroke-width: 2;
+        }
+
+        .nav-btn:hover {
+            background: #f1f8ec;
+            color: var(--brand-dark);
+        }
+
+        .nav-btn.active {
+            background: var(--brand-primary);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(121, 168, 51, 0.35);
+        }
+
+        /* Tooltip */
+        .nav-btn .nav-tooltip {
+            position: absolute;
+            left: 64px;
+            background: #1e293b;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateX(-6px);
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+        }
+
+        .nav-btn:hover .nav-tooltip {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #d6ebd7, #bfe1e3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--brand-dark);
+            font-weight: 700;
+            font-size: 16px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            text-transform: uppercase;
+        }
+
+        .logout-form {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-md);
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        /* Main Content Container */
+        .main-viewport {
+            flex: 1;
+            max-width: 1440px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Top Bar */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: transparent;
+            padding: 4px 0;
+        }
+
+        .topbar-greeting h1 {
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--text-heading);
+            letter-spacing: -0.02em;
+        }
+
+        .topbar-greeting p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .role-pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .role-pill.patient {
+            background: #ecfccb;
+            color: #3f6212;
+        }
+
+        .role-pill.caregiver {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .role-pill.doctor {
+            background: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--brand-primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(121, 168, 51, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--brand-primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-dark {
+            background: #1e293b;
+            color: #ffffff;
+        }
+
+        .btn-dark:hover {
+            background: #0f172a;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: #ffffff;
+            border-color: var(--border-light);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background: var(--surface-muted);
+        }
+
+        .btn-danger-light {
+            background: #fef2f2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+
+        .btn-danger-light:hover {
+            background: #fee2e2;
+        }
+
+        /* Alert / Messages */
+        .alerts-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .alert-item {
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .alert-item.success {
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .alert-item.warning {
+            background: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .alert-item.error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .alert-item.info {
+            background: #f0f9ff;
+            color: #075985;
+            border: 1px solid #bae6fd;
+        }
+
+        /* Responsive Layout */
+        @media (max-width: 900px) {
+            .app-layout {
+                padding: 14px;
+                gap: 12px;
+            }
+
+            .sidebar {
+                width: 64px;
+                padding: 16px 8px;
+            }
+
+            .logo-mark {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+                margin-bottom: 20px;
+            }
+
+            .nav-btn {
+                width: 40px;
+                height: 40px;
+            }
+
+            .topbar-greeting h1 {
+                font-size: 22px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .app-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+                flex-direction: row;
+                justify-content: space-between;
+                padding: 12px 16px;
+            }
+
+            .sidebar-nav {
+                flex-direction: row;
+                justify-content: center;
+                gap: 6px;
+            }
+
+            .sidebar-bottom {
+                flex-direction: row;
+                margin-top: 0;
+                width: auto;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .topbar-actions {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="app-layout">
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        
+        <a href="{% url 'patient_dashboard' %}" class="logo-mark" title="HealthBridge Dashboard">
+            +
+        </a>
+
+        <nav class="sidebar-nav">
+            
+            <!-- Dashboard -->
+            <a href="{% url 'patient_dashboard' %}" class="nav-btn {% block nav_dashboard %}{% endblock %}" aria-label="Dashboard">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="2"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="2"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="2"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="2"></rect>
+                </svg>
+                <span class="nav-tooltip">Dashboard</span>
+            </a>
+
+            <!-- Health Profile -->
+            <a href="{% url 'profile_detail' %}" class="nav-btn {% block nav_profile %}{% endblock %}" aria-label="Health Profile">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span class="nav-tooltip">Vitals & Profile</span>
+            </a>
+
+            <!-- Medical History -->
+            <a href="{% url 'medical_history_list' %}" class="nav-btn {% block nav_history %}{% endblock %}" aria-label="Medical History">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M9 11l3 3L22 4"></path>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                </svg>
+                <span class="nav-tooltip">Medical History</span>
+            </a>
+
+            <!-- Medications -->
+            <a href="{% url 'medication_list' %}" class="nav-btn {% block nav_medications %}{% endblock %}" aria-label="Medications">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"></path>
+                    <line x1="8.5" y1="8.5" x2="15.5" y2="15.5"></line>
+                </svg>
+                <span class="nav-tooltip">Medications</span>
+            </a>
+
+            <!-- Medical Reports -->
+            <a href="{% url 'medical_report_list' %}" class="nav-btn {% block nav_reports %}{% endblock %}" aria-label="Medical Reports">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+                <span class="nav-tooltip">Medical Reports</span>
+            </a>
+
+            <!-- Laboratory Results -->
+            <a href="{% url 'laboratory_result_list' %}" class="nav-btn {% block nav_labs %}{% endblock %}" aria-label="Laboratory Results">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                </svg>
+                <span class="nav-tooltip">Lab Results</span>
+            </a>
+
+            <!-- Laboratory Trends -->
+            <a href="{% url 'laboratory_trend' %}" class="nav-btn {% block nav_trends %}{% endblock %}" aria-label="Laboratory Trends">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                <span class="nav-tooltip">Lab Trends</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-avatar" title="{{ request.user.email }}">
+                {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+            </div>
+
+            <!-- Secure POST Logout -->
+            <form method="post" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn" title="Sign Out">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:20px;height:20px;">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <!-- MAIN VIEWPORT -->
+    <main class="main-viewport">
+        
+        <!-- TOP BAR -->
+        <header class="topbar">
+            
+            <div class="topbar-greeting">
+                <h1>{% block page_title %}Health Dashboard{% endblock %}</h1>
+                <p>{% block page_subtitle %}Personal health intelligence & information management{% endblock %}</p>
+            </div>
+
+            <div class="topbar-actions">
+                {% if request.user.role == 'PATIENT' %}
+                    <span class="role-pill patient">Patient</span>
+                {% elif request.user.role == 'CAREGIVER' %}
+                    <span class="role-pill caregiver">Caregiver</span>
+                {% elif request.user.role == 'HEALTHCARE_PROFESSIONAL' %}
+                    <span class="role-pill doctor">Healthcare Professional</span>
+                {% endif %}
+
+                {% block header_actions %}
+                    <a href="{% url 'upload_medical_report' %}" class="btn btn-primary">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Upload Report
+                    </a>
+                {% endblock %}
+            </div>
+
+        </header>
+
+        <!-- DJANGO MESSAGES -->
+        {% if messages %}
+            <div class="alerts-wrapper">
+                {% for message in messages %}
+                    <div class="alert-item {{ message.tags|default:'info' }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- PAGE CONTENT -->
+        {% block content %}{% endblock %}
+
+    </main>
+
+</div>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>
