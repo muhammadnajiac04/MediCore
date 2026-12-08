@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}HealthBridge | Access Management{% endblock %}
+
+{% block page_title %}Access Management{% endblock %}
+
+{% block page_subtitle %}
+Manage who can access your health information
+{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'access_grant_create' %}" class="btn btn-primary">
+    + Grant Access
+</a>
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .access-card {
+        background: var(--surface-card);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        box-shadow: var(--shadow-card);
+        border: 1px solid var(--border-subtle);
+    }
+
+    .access-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .access-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-heading);
+    }
+
+    .access-email {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-top: 4px;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .status-active {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-revoked {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-expired {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .permissions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 18px 0;
+    }
+
+    .permission {
+        background: var(--surface-muted);
+        border: 1px solid var(--border-light);
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 11px;
+        color: var(--text-muted);
+    }
+
+    .access-meta {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-bottom: 16px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+        color: var(--text-heading);
+        margin-bottom: 8px;
+    }
+</style>
+
+{% if request.user.role == 'PATIENT' %}
+
+    {% if grants %}
+
+        <div style="display:flex; flex-direction:column; gap:16px;">
+
+            {% for grant in grants %}
+                <div class="access-card">
+
+                    <div class="access-header">
+                        <div>
+                            <div class="access-name">
+                                {{ grant.grantee.get_full_name|default:grant.grantee.email }}
+                            </div>
+
+                            <div class="access-email">
+                                {{ grant.grantee.email }}
+                            </div>
+                        </div>
+
+                        <span class="status-badge
+                            {% if grant.status == 'ACTIVE' %}
+                                status-active
+                            {% elif grant.status == 'REVOKED' %}
+                                status-revoked
+                            {% else %}
+                                status-expired
+                            {% endif %}
+                        ">
+                            {{ grant.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="permissions">
+
+                        {% if grant.view_profile %}
+                            <span class="permission">Profile</span>
+                        {% endif %}
+
+                        {% if grant.view_medical_history %}
+                            <span class="permission">Medical History</span>
+                        {% endif %}
+
+                        {% if grant.view_medications %}
+                            <span class="permission">Medications</span>
+                        {% endif %}
+
+                        {% if grant.view_reports %}
+                            <span class="permission">Medical Reports</span>
+                        {% endif %}
+
+                        {% if grant.view_lab_results %}
+                            <span class="permission">Lab Results</span>
+                        {% endif %}
+
+                        {% if grant.view_health_trends %}
+                            <span class="permission">Health Trends</span>
+                        {% endif %}
+
+                        {% if grant.view_emergency_info %}
+                            <span class="permission">Emergency Information</span>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="access-meta">
+                        Granted:
+                        {{ grant.granted_at|date:"d M Y, h:i A" }}
+
+                        {% if grant.expires_at %}
+                            · Expires:
+                            {{ grant.expires_at|date:"d M Y, h:i A" }}
+                        {% endif %}
+                    </div>
+
+                    {% if grant.status == 'ACTIVE' %}
+                        <form method="post"
+                              action="{% url 'access_grant_revoke' grant.id %}">
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-danger-light"
+                                    onclick="return confirm('Revoke access for this person?');">
+                                Revoke Access
+                            </button>
+                        </form>
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="access-card empty-state">
+            <h3>No access grants yet</h3>
+
+            <p>
+                You have not shared your health information with anyone yet.
+            </p>
+
+            <div style="margin-top:20px;">
+                <a href="{% url 'access_grant_create' %}" class="btn btn-primary">
+                    Grant Access
+                </a>
+            </div>
+        </div>
+
+    {% endif %}
+
+{% else %}
+
+    <div class="access-card empty-state">
+        <h3>Access management unavailable</h3>
+        <p>Only patient accounts can manage health information access.</p>
+    </div>
+
+{% endif %}
+
+{% endblock %}

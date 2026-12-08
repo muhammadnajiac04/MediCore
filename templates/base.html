@@ -462,74 +462,149 @@
             +
         </a>
 
-        <nav class="sidebar-nav">
-            
-            <!-- Dashboard -->
-            <a href="{% url 'patient_dashboard' %}" class="nav-btn {% block nav_dashboard %}{% endblock %}" aria-label="Dashboard">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <rect x="3" y="3" width="7" height="7" rx="2"></rect>
-                    <rect x="14" y="3" width="7" height="7" rx="2"></rect>
-                    <rect x="14" y="14" width="7" height="7" rx="2"></rect>
-                    <rect x="3" y="14" width="7" height="7" rx="2"></rect>
-                </svg>
-                <span class="nav-tooltip">Dashboard</span>
-            </a>
 
-            <!-- Health Profile -->
-            <a href="{% url 'profile_detail' %}" class="nav-btn {% block nav_profile %}{% endblock %}" aria-label="Health Profile">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-                <span class="nav-tooltip">Vitals & Profile</span>
-            </a>
+<nav class="sidebar-nav">
 
-            <!-- Medical History -->
-            <a href="{% url 'medical_history_list' %}" class="nav-btn {% block nav_history %}{% endblock %}" aria-label="Medical History">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="M9 11l3 3L22 4"></path>
-                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-                </svg>
-                <span class="nav-tooltip">Medical History</span>
-            </a>
+    {% if request.user.role == 'PATIENT' %}
+        <a href="{% url 'patient_dashboard' %}" class="nav-btn {% block nav_dashboard %}{% endblock %}" aria-label="Dashboard">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7" rx="2"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="2"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="2"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="2"></rect>
+            </svg>
+            <span class="nav-tooltip">Dashboard</span>
+        </a>
 
-            <!-- Medications -->
-            <a href="{% url 'medication_list' %}" class="nav-btn {% block nav_medications %}{% endblock %}" aria-label="Medications">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"></path>
-                    <line x1="8.5" y1="8.5" x2="15.5" y2="15.5"></line>
-                </svg>
-                <span class="nav-tooltip">Medications</span>
-            </a>
+        <a href="{% url 'profile_detail' %}" class="nav-btn {% block nav_profile %}{% endblock %}" aria-label="Profile">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span class="nav-tooltip">Health Profile</span>
+        </a>
 
-            <!-- Medical Reports -->
-            <a href="{% url 'medical_report_list' %}" class="nav-btn {% block nav_reports %}{% endblock %}" aria-label="Medical Reports">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                    <line x1="16" y1="13" x2="8" y2="13"></line>
-                    <line x1="16" y1="17" x2="8" y2="17"></line>
-                </svg>
-                <span class="nav-tooltip">Medical Reports</span>
-            </a>
+        <a href="{% url 'medical_history_list' %}" class="nav-btn {% block nav_history %}{% endblock %}" aria-label="Medical History">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                <path d="M9 12h6"></path>
+                <path d="M9 16h6"></path>
+            </svg>
+            <span class="nav-tooltip">Medical History</span>
+        </a>
 
-            <!-- Laboratory Results -->
-            <a href="{% url 'laboratory_result_list' %}" class="nav-btn {% block nav_labs %}{% endblock %}" aria-label="Laboratory Results">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
-                </svg>
-                <span class="nav-tooltip">Lab Results</span>
-            </a>
+        <a href="{% url 'medication_list' %}" class="nav-btn {% block nav_medications %}{% endblock %}" aria-label="Medications">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"></path>
+                <path d="m8.5 8.5 7 7"></path>
+            </svg>
+            <span class="nav-tooltip">Medications</span>
+        </a>
 
-            <!-- Laboratory Trends -->
-            <a href="{% url 'laboratory_trend' %}" class="nav-btn {% block nav_trends %}{% endblock %}" aria-label="Laboratory Trends">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-                </svg>
-                <span class="nav-tooltip">Lab Trends</span>
-            </a>
+        <a href="{% url 'medical_report_list' %}" class="nav-btn {% block nav_reports %}{% endblock %}" aria-label="Medical Reports">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <span class="nav-tooltip">Medical Reports</span>
+        </a>
 
-        </nav>
+        <a href="{% url 'laboratory_result_list' %}" class="nav-btn {% block nav_labs %}{% endblock %}" aria-label="Lab Results">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+            </svg>
+            <span class="nav-tooltip">Lab Results</span>
+        </a>
+
+        <a href="{% url 'laboratory_trend' %}" class="nav-btn {% block nav_trends %}{% endblock %}" aria-label="Lab Trends">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+            <span class="nav-tooltip">Lab Trends</span>
+        </a>
+
+        <a href="{% url 'emergency_summary' %}" class="nav-btn {% block nav_emergency %}{% endblock %}" aria-label="Emergency Summary">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span class="nav-tooltip">Emergency Summary</span>
+        </a>
+
+        <a href="{% url 'ai_assistant' %}" class="nav-btn {% block nav_assistant %}{% endblock %}" aria-label="AI Health Assistant">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            </svg>
+            <span class="nav-tooltip">AI Health Assistant</span>
+        </a>
+
+        <a href="{% url 'access_grant_list' %}" class="nav-btn {% block nav_access %}{% endblock %}" aria-label="Access Management">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span class="nav-tooltip">Access Management</span>
+        </a>
+
+    {% elif request.user.role == 'CAREGIVER' %}
+        <a href="{% url 'caregiver_dashboard' %}" class="nav-btn {% block nav_caregiver_dashboard %}{% endblock %}" aria-label="My Patients">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7" rx="2"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="2"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="2"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="2"></rect>
+            </svg>
+            <span class="nav-tooltip">My Patients</span>
+        </a>
+
+        <a href="{% url 'profile_detail' %}" class="nav-btn {% block nav_caregiver_profile %}{% endblock %}" aria-label="Caregiver Profile">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span class="nav-tooltip">Caregiver Profile</span>
+        </a>
+
+        <a href="{% url 'ai_assistant' %}" class="nav-btn {% block nav_caregiver_assistant %}{% endblock %}" aria-label="AI Clinical Assistant">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            </svg>
+            <span class="nav-tooltip">AI Health Assistant</span>
+        </a>
+
+    {% elif request.user.role == 'HEALTHCARE_PROFESSIONAL' %}
+        <a href="{% url 'professional_dashboard' %}" class="nav-btn {% block nav_pro_dashboard %}{% endblock %}" aria-label="Clinical Dashboard">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7" rx="2"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="2"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="2"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="2"></rect>
+            </svg>
+            <span class="nav-tooltip">Clinical Dashboard</span>
+        </a>
+
+        <a href="{% url 'profile_detail' %}" class="nav-btn {% block nav_pro_profile %}{% endblock %}" aria-label="Professional Profile">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span class="nav-tooltip">Professional Profile</span>
+        </a>
+
+        <a href="{% url 'ai_assistant' %}" class="nav-btn {% block nav_pro_assistant %}{% endblock %}" aria-label="AI Clinical Assistant">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            </svg>
+            <span class="nav-tooltip">AI Health Assistant</span>
+        </a>
+    {% endif %}
+
+</nav>
 
         <div class="sidebar-bottom">
             <div class="user-avatar" title="{{ request.user.email }}">
@@ -571,15 +646,20 @@
                     <span class="role-pill doctor">Healthcare Professional</span>
                 {% endif %}
 
-                {% block header_actions %}
-                    <a href="{% url 'upload_medical_report' %}" class="btn btn-primary">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <line x1="12" y1="5" x2="12" y2="19"></line>
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                        </svg>
-                        Upload Report
-                    </a>
-                {% endblock %}
+                
+{% block header_actions %}
+    {% if request.user.role == 'PATIENT' %}
+        <a href="{% url 'upload_medical_report' %}" class="btn btn-primary">
+            <svg width="16" height="16" fill="none"
+                 stroke="currentColor" viewBox="0 0 24 24">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Upload Report
+        </a>
+    {% endif %}
+{% endblock %}
+
             </div>
 
         </header>

@@ -7,10 +7,21 @@
 {% block page_subtitle %}Comprehensive inventory of structured laboratory measurements, reference ranges, and flags{% endblock %}
 
 {% block header_actions %}
-    <a href="{% url 'laboratory_trend' %}" class="btn btn-primary">
+    {% if is_owner %}
+        <a href="{% url 'laboratory_result_create' %}" class="btn btn-primary">
+            + Add Lab Result
+        </a>
+    {% endif %}
+    <a href="{% url 'laboratory_trend' %}{% if not is_owner and patient %}?patient={{ patient.id }}{% endif %}" class="btn btn-outline">
         📈 Trend Analysis
     </a>
-    <a href="{% url 'patient_dashboard' %}" class="btn btn-outline">Dashboard</a>
+    {% if is_owner %}
+        <a href="{% url 'patient_dashboard' %}" class="btn btn-outline">Dashboard</a>
+    {% elif request.user.role == 'CAREGIVER' %}
+        <a href="{% url 'caregiver_dashboard' %}" class="btn btn-outline">← Caregiver Dashboard</a>
+    {% else %}
+        <a href="{% url 'professional_dashboard' %}" class="btn btn-outline">← Clinical Dashboard</a>
+    {% endif %}
 {% endblock %}
 
 {% block content %}
@@ -31,7 +42,7 @@
 
             <button type="submit" class="btn btn-dark" style="height:42px; border-radius:10px;">Filter</button>
             {% if query or status %}
-                <a href="{% url 'laboratory_result_list' %}" class="btn btn-outline" style="height:42px; border-radius:10px;">Clear</a>
+                <a href="{% if is_owner %}{% url 'laboratory_result_list' %}{% else %}{% url 'patient_laboratory_result_list' patient.id %}{% endif %}" class="btn btn-outline" style="height:42px; border-radius:10px;">Clear</a>
             {% endif %}
         </form>
     </div>
@@ -49,7 +60,7 @@
                             <th>Status Flag</th>
                             <th>Measurement Date</th>
                             <th>Source Report</th>
-                            <th>Trend</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -79,9 +90,23 @@
                                     </a>
                                 </td>
                                 <td>
-                                    <a href="{% url 'laboratory_trend' %}?test={{ res.test_name|urlencode }}" class="btn btn-outline" style="padding:3px 8px; font-size:11px;" title="View trend for {{ res.test_name }}">
-                                        📊 View Trend
-                                    </a>
+                                    <div style="display:flex; gap:6px; align-items:center;">
+                                        <a href="{% if is_owner %}{% url 'laboratory_trend' %}?test={{ res.test_name|urlencode }}{% else %}{% url 'patient_laboratory_trend' patient.id %}?test={{ res.test_name|urlencode }}{% endif %}" 
+                                           class="btn btn-outline" style="padding:3px 8px; font-size:11px;" title="View trend for {{ res.test_name }}">
+                                            📊 Trend
+                                        </a>
+                                        {% if is_owner %}
+                                            <a href="{% url 'laboratory_result_update' res.id %}" class="btn btn-outline" style="padding:3px 8px; font-size:11px;">
+                                                Edit
+                                            </a>
+                                            <form method="post" action="{% url 'laboratory_result_delete' res.id %}" style="display:inline;" onsubmit="return confirm('Remove this laboratory result?');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-outline" style="padding:3px 8px; font-size:11px; color:#dc2626;">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
                                 </td>
                             </tr>
                         {% endfor %}

@@ -1,9 +1,30 @@
 {% extends "base.html" %}
 
-{% block title %}Edit Health Profile | HealthBridge{% endblock %}
+{% block title %}Edit Profile | HealthBridge{% endblock %}
 
-{% block page_title %}Personal Health Profile{% endblock %}
-{% block page_subtitle %}Update your biological vitals and emergency contact information{% endblock %}
+{% block page_title %}
+    {% if role == 'PATIENT' %}
+        Personal Health Profile
+    {% elif role == 'CAREGIVER' %}
+        Caregiver Profile
+    {% elif role == 'HEALTHCARE_PROFESSIONAL' %}
+        Healthcare Professional Profile
+    {% else %}
+        User Profile
+    {% endif %}
+{% endblock %}
+
+{% block page_subtitle %}
+    {% if role == 'PATIENT' %}
+        Update your biological vitals and emergency contact information
+    {% elif role == 'CAREGIVER' %}
+        Update your caregiver profile settings
+    {% elif role == 'HEALTHCARE_PROFESSIONAL' %}
+        Update your clinical practice and license details
+    {% else %}
+        Update your profile details
+    {% endif %}
+{% endblock %}
 
 {% block header_actions %}
     <a href="{% url 'profile_detail' %}" class="btn btn-outline">Cancel</a>
@@ -84,57 +105,99 @@
     <form method="post" novalidate>
         {% csrf_token %}
 
-        <div class="form-section-title">Physical & Biological Vitals</div>
+        {% if role == 'PATIENT' %}
+            <div class="form-section-title">Physical & Biological Vitals</div>
 
-        <div class="form-grid-2">
-            <div class="form-group">
-                <label for="{{ form.date_of_birth.id_for_label }}">Date of Birth</label>
-                {{ form.date_of_birth }}
-                {% if form.date_of_birth.errors %}<div class="field-error">{{ form.date_of_birth.errors.0 }}</div>{% endif %}
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="{{ form.date_of_birth.id_for_label }}">Date of Birth</label>
+                    {{ form.date_of_birth }}
+                    {% if form.date_of_birth.errors %}<div class="field-error">{{ form.date_of_birth.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.gender.id_for_label }}">Gender</label>
+                    {{ form.gender }}
+                    {% if form.gender.errors %}<div class="field-error">{{ form.gender.errors.0 }}</div>{% endif %}
+                </div>
             </div>
 
-            <div class="form-group">
-                <label for="{{ form.gender.id_for_label }}">Gender</label>
-                {{ form.gender }}
-                {% if form.gender.errors %}<div class="field-error">{{ form.gender.errors.0 }}</div>{% endif %}
-            </div>
-        </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="{{ form.blood_group.id_for_label }}">Blood Group</label>
+                    {{ form.blood_group }}
+                    {% if form.blood_group.errors %}<div class="field-error">{{ form.blood_group.errors.0 }}</div>{% endif %}
+                </div>
 
-        <div class="form-grid-2">
-            <div class="form-group">
-                <label for="{{ form.blood_group.id_for_label }}">Blood Group</label>
-                {{ form.blood_group }}
-                {% if form.blood_group.errors %}<div class="field-error">{{ form.blood_group.errors.0 }}</div>{% endif %}
-            </div>
-
-            <div class="form-group">
-                <label for="{{ form.height.id_for_label }}">Height (cm)</label>
-                {{ form.height }}
-                {% if form.height.errors %}<div class="field-error">{{ form.height.errors.0 }}</div>{% endif %}
-            </div>
-        </div>
-
-        <div class="form-group" style="max-width: 50%;">
-            <label for="{{ form.weight.id_for_label }}">Weight (kg)</label>
-            {{ form.weight }}
-            {% if form.weight.errors %}<div class="field-error">{{ form.weight.errors.0 }}</div>{% endif %}
-        </div>
-
-        <div class="form-section-title">Designated Emergency Contact</div>
-
-        <div class="form-grid-2">
-            <div class="form-group">
-                <label for="{{ form.emergency_contact_name.id_for_label }}">Emergency Contact Name</label>
-                {{ form.emergency_contact_name }}
-                {% if form.emergency_contact_name.errors %}<div class="field-error">{{ form.emergency_contact_name.errors.0 }}</div>{% endif %}
+                <div class="form-group">
+                    <label for="{{ form.height.id_for_label }}">Height (cm)</label>
+                    {{ form.height }}
+                    {% if form.height.errors %}<div class="field-error">{{ form.height.errors.0 }}</div>{% endif %}
+                </div>
             </div>
 
-            <div class="form-group">
-                <label for="{{ form.emergency_contact_phone.id_for_label }}">Emergency Contact Phone</label>
-                {{ form.emergency_contact_phone }}
-                {% if form.emergency_contact_phone.errors %}<div class="field-error">{{ form.emergency_contact_phone.errors.0 }}</div>{% endif %}
+            <div class="form-group" style="max-width: 50%;">
+                <label for="{{ form.weight.id_for_label }}">Weight (kg)</label>
+                {{ form.weight }}
+                {% if form.weight.errors %}<div class="field-error">{{ form.weight.errors.0 }}</div>{% endif %}
             </div>
-        </div>
+
+            <div class="form-section-title">Designated Emergency Contact</div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="{{ form.emergency_contact_name.id_for_label }}">Emergency Contact Name</label>
+                    {{ form.emergency_contact_name }}
+                    {% if form.emergency_contact_name.errors %}<div class="field-error">{{ form.emergency_contact_name.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.emergency_contact_phone.id_for_label }}">Emergency Contact Phone</label>
+                    {{ form.emergency_contact_phone }}
+                    {% if form.emergency_contact_phone.errors %}<div class="field-error">{{ form.emergency_contact_phone.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+        {% elif role == 'CAREGIVER' %}
+            <div class="form-section-title">Caregiver Relationship</div>
+
+            <div class="form-group">
+                <label for="{{ form.relationship.id_for_label }}">Relationship to Patient</label>
+                {{ form.relationship }}
+                {% if form.relationship.errors %}<div class="field-error">{{ form.relationship.errors.0 }}</div>{% endif %}
+            </div>
+
+        {% elif role == 'HEALTHCARE_PROFESSIONAL' %}
+            <div class="form-section-title">Professional Practice & Credentials</div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="{{ form.profession.id_for_label }}">Profession</label>
+                    {{ form.profession }}
+                    {% if form.profession.errors %}<div class="field-error">{{ form.profession.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.specialization.id_for_label }}">Specialization</label>
+                    {{ form.specialization }}
+                    {% if form.specialization.errors %}<div class="field-error">{{ form.specialization.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="{{ form.organization.id_for_label }}">Hospital / Clinic / Organization</label>
+                    {{ form.organization }}
+                    {% if form.organization.errors %}<div class="field-error">{{ form.organization.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.license_number.id_for_label }}">License / Registration Number</label>
+                    {{ form.license_number }}
+                    {% if form.license_number.errors %}<div class="field-error">{{ form.license_number.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        {% endif %}
 
         <div class="form-actions">
             <a href="{% url 'profile_detail' %}" class="btn btn-outline">Cancel</a>

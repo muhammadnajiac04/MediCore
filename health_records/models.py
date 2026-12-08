@@ -175,3 +175,97 @@ class LaboratoryResult(models.Model):
     def __str__(self):
         return f"{self.test_name} - {self.value} {self.unit}"
 
+
+class HealthAnalysis(models.Model):
+    class HealthStatus(models.TextChoices):
+        NORMAL = "NORMAL", "Normal"
+        NEEDS_ATTENTION = "NEEDS_ATTENTION", "Needs Attention"
+        CONSULT_A_DOCTOR = "CONSULT_A_DOCTOR", "Consult a Doctor"
+
+    patient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="health_analyses",
+    )
+    report = models.OneToOneField(
+        MedicalReport,
+        on_delete=models.CASCADE,
+        related_name="analysis",
+    )
+    summary = models.TextField()
+    important_findings = models.TextField(blank=True)
+    health_status = models.CharField(
+        max_length=30,
+        choices=HealthStatus.choices,
+        default=HealthStatus.NORMAL,
+    )
+    ai_model = models.CharField(
+        max_length=100,
+        default="gemini-1.5-flash",
+    )
+    analyzed_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Analysis for {self.report.title} ({self.health_status})"
+
+
+class HealthRecommendation(models.Model):
+    class RecommendationType(models.TextChoices):
+        MEDICAL = "MEDICAL", "Medical"
+        LIFESTYLE = "LIFESTYLE", "Lifestyle"
+        NUTRITION = "NUTRITION", "Nutrition"
+
+    class Priority(models.TextChoices):
+        LOW = "LOW", "Low"
+        MEDIUM = "MEDIUM", "Medium"
+        HIGH = "HIGH", "High"
+
+    patient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="health_recommendations",
+    )
+    analysis = models.ForeignKey(
+        HealthAnalysis,
+        on_delete=models.CASCADE,
+        related_name="recommendations",
+    )
+    recommendation_type = models.CharField(
+        max_length=30,
+        choices=RecommendationType.choices,
+        default=RecommendationType.LIFESTYLE,
+    )
+    recommendation_text = models.TextField()
+    medical_department = models.CharField(
+        max_length=100,
+        blank=True,
+    )
+    priority = models.CharField(
+        max_length=20,
+        choices=Priority.choices,
+        default=Priority.MEDIUM,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"[{self.recommendation_type}] {self.recommendation_text[:40]}"
+
+
+class AIConversation(models.Model):
+    patient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="ai_conversations",
+    )
+    user_question = models.TextField()
+    user_context = models.TextField(blank=True)
+    ai_response = models.TextField()
+    ai_model = models.CharField(
+        max_length=100,
+        default="gemini-1.5-flash",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Conversation with {self.patient.email} at {self.created_at}"
+

@@ -22,6 +22,9 @@ load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 
+# Google Gemini API Key
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 

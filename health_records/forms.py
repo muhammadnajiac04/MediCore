@@ -1,7 +1,12 @@
 from pathlib import Path
 from django import forms
 
-from .models import MedicalHistory, MedicalReport, Medication
+from .models import (
+    LaboratoryResult,
+    MedicalHistory,
+    MedicalReport,
+    Medication,
+)
 
 ALLOWED_REPORT_EXTENSIONS = {
     ".jpg",
@@ -169,3 +174,52 @@ class MedicationForm(forms.ModelForm):
         if start and end and end < start:
             self.add_error("end_date", "Medication end date cannot precede start date.")
         return cleaned_data
+
+
+class LaboratoryResultForm(forms.ModelForm):
+    class Meta:
+        model = LaboratoryResult
+        fields = [
+            "test_name",
+            "value",
+            "unit",
+            "reference_range",
+            "status",
+            "result_date",
+        ]
+        widgets = {
+            "test_name": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "e.g. Fasting Blood Glucose, Total Cholesterol",
+                }
+            ),
+            "value": forms.NumberInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "Numeric lab measurement (e.g. 95.5)",
+                    "step": "any",
+                }
+            ),
+            "unit": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "e.g. mg/dL, mmol/L, %",
+                }
+            ),
+            "reference_range": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "e.g. 70 - 99",
+                }
+            ),
+            "status": forms.Select(
+                attrs={"class": "form-select"}
+            ),
+            "result_date": forms.DateInput(
+                attrs={
+                    "class": "form-control",
+                    "type": "date",
+                }
+            ),
+        }

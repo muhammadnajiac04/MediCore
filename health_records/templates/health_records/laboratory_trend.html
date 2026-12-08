@@ -1,539 +1,349 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "base.html" %}
 
-    <title>Laboratory Trend | HealthBridge</title>
+{% block title %}Laboratory Trend Analysis | HealthBridge{% endblock %}
+{% block nav_trends %}active{% endblock %}
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% block page_title %}Laboratory Trend Analysis{% endblock %}
+{% block page_subtitle %}
+    Track longitudinal biomarker changes, statistical progression, and test histories
+    {% if not is_owner and patient %}for {{ patient.get_full_name|default:patient.email }}{% endif %}
+{% endblock %}
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+{% block header_actions %}
+    {% if is_owner %}
+        <a href="{% url 'laboratory_result_create' %}" class="btn btn-primary">+ Add Lab Result</a>
+        <a href="{% url 'laboratory_result_list' %}" class="btn btn-outline">All Lab Results</a>
+    {% elif request.user.role == 'CAREGIVER' %}
+        <a href="{% url 'caregiver_dashboard' %}" class="btn btn-outline">← Caregiver Dashboard</a>
+    {% else %}
+        <a href="{% url 'professional_dashboard' %}" class="btn btn-outline">← Clinical Dashboard</a>
+    {% endif %}
+{% endblock %}
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #1e293b;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        .header {
-            margin-bottom: 25px;
-        }
-
-        .header h1 {
-            margin: 0 0 8px;
-            font-size: 30px;
-        }
-
-        .header p {
-            margin: 0;
-            color: #64748b;
-        }
-
-        .card {
-            background: white;
-            border-radius: 16px;
-            padding: 25px;
-            margin-bottom: 20px;
-            box-shadow: 0 5px 20px rgba(15, 23, 42, 0.08);
-        }
-
-        .test-title {
-            font-size: 22px;
-            font-weight: 600;
-            margin-bottom: 5px;
-        }
-
-        .result-count {
-            color: #64748b;
-            font-size: 14px;
-            margin-bottom: 25px;
-        }
-
-        .chart-container {
-            position: relative;
-            width: 100%;
-            height: 400px;
-        }
-
-        .message {
-            padding: 20px;
-            border-radius: 10px;
-            background: #f8fafc;
-            color: #475569;
-            margin-bottom: 20px;
-        }
-
-        .warning {
-            padding: 15px 18px;
-            border-radius: 10px;
-            background: #fff7ed;
-            color: #9a3412;
-            margin-bottom: 20px;
-        }
-
-        .table-wrapper {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th,
-        td {
-            padding: 14px;
-            text-align: left;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        th {
-            font-size: 14px;
-            color: #64748b;
-        }
-
-        td {
-            font-size: 15px;
-        }
-
-        .status {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .status-high {
-            background: #fee2e2;
-            color: #b91c1c;
-        }
-
-        .status-low {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .status-normal {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .status-abnormal {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .status-unknown {
-            background: #e2e8f0;
-            color: #475569;
-        }
-
-        .back-link {
-            display: inline-block;
-            margin-bottom: 20px;
-            text-decoration: none;
-            color: #2563eb;
-            font-weight: 500;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 50px 20px;
-            color: #64748b;
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                margin: 20px auto;
-                padding: 0 15px;
-            }
-
-            .header h1 {
-                font-size: 25px;
-            }
-
-            .card {
-                padding: 18px;
-            }
-
-            .chart-container {
-                height: 300px;
-            }
-            .test-selector {
-    margin-top: 25px;
-    max-width: 700px;
-}
-
-.test-selector label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 600;
-    color: #334155;
-}
-
-.selector-row {
-    display: flex;
-    gap: 10px;
-}
-
-.selector-row select {
-    flex: 1;
-    padding: 12px 14px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    background: white;
-    font-size: 15px;
-}
-
-.selector-row button {
-    padding: 12px 20px;
-    border: none;
-    border-radius: 8px;
-    background: #2563eb;
-    color: white;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.selector-row button:hover {
-    opacity: 0.9;
-}
-
-@media (max-width: 768px) {
-    .selector-row {
-        flex-direction: column;
+{% block extra_css %}
+<style>
+    .trend-selector-card {
+        background: var(--surface-card);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        box-shadow: var(--shadow-card);
+        border: 1px solid rgba(226, 232, 240, 0.7);
+        margin-bottom: 24px;
     }
+    .selector-form {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .selector-select {
+        flex: 1;
+        min-width: 240px;
+        height: 44px;
+        border: 1px solid var(--border-light);
+        border-radius: 12px;
+        padding: 0 14px;
+        font-size: 14px;
+        background: #ffffff;
+        outline: none;
+    }
+    .selector-select:focus {
+        border-color: var(--brand-primary);
+        box-shadow: 0 0 0 3px rgba(121, 168, 51, 0.15);
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+    .stat-card {
+        background: var(--surface-card);
+        border: 1px solid var(--border-light);
+        border-radius: var(--radius-md);
+        padding: 16px 18px;
+        box-shadow: var(--shadow-subtle);
+    }
+    .stat-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+    .stat-value {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text-heading);
+    }
+    .stat-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .badge-increasing { background: #fee2e2; color: #b91c1c; }
+    .badge-decreasing { background: #dcfce7; color: #166534; }
+    .badge-stable { background: #f1f5f9; color: #475569; }
 
-    .selector-row button {
+    .chart-card {
+        background: var(--surface-card);
+        border-radius: var(--radius-lg);
+        padding: 26px;
+        box-shadow: var(--shadow-card);
+        border: 1px solid rgba(226, 232, 240, 0.7);
+        margin-bottom: 24px;
+    }
+    .chart-wrapper {
+        position: relative;
         width: 100%;
+        height: 380px;
     }
-}
-        }
-    </style>
-</head>
+    .ai-insight-box {
+        background: linear-gradient(135deg, #f0fdf4, #fbfefc);
+        border: 1px solid #bbf7d0;
+        border-left: 5px solid var(--brand-primary);
+        border-radius: var(--radius-md);
+        padding: 18px 20px;
+        margin-bottom: 24px;
+    }
+    .ai-insight-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--brand-dark);
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .ai-insight-text {
+        font-size: 13px;
+        color: #1e3a1e;
+        line-height: 1.6;
+        margin: 0;
+    }
+    .clinical-disclaimer {
+        font-size: 11px;
+        color: var(--text-subtle);
+        margin-top: 8px;
+    }
+</style>
+{% endblock %}
 
-<body>
+{% block content %}
+<div class="trend-selector-card">
+    <form method="get" class="selector-form">
+        <label for="test" style="font-weight: 600; font-size: 14px; color: var(--text-heading);">
+            Biomarker / Test:
+        </label>
 
-<div class="container">
-
-    <a href="javascript:history.back()" class="back-link">
-        ← Back
-    </a>
-
-    <div class="header">
-        <h1>Laboratory Trend Analysis</h1>
-        <p>
-            View historical laboratory measurements recorded in your health records.
-        </p>
-        <form method="get" class="test-selector">
-
-    <label for="test">
-        Select Laboratory Test
-    </label>
-
-    <div class="selector-row">
-
-        <select name="test" id="test" required>
-
-            <option value="">
-                -- Select a test --
-            </option>
-
+        <select name="test" id="test" class="selector-select" required>
+            <option value="">-- Choose a laboratory test to visualize --</option>
             {% for test in available_tests %}
-
-                <option
-                    value="{{ test }}"
-                    {% if test == test_name %}selected{% endif %}
-                >
+                <option value="{{ test }}" {% if test == test_name %}selected{% endif %}>
                     {{ test }}
                 </option>
-
             {% endfor %}
-
         </select>
 
-        <button type="submit">
-            View Trend
+        <button type="submit" class="btn btn-primary">
+            Visualize Trend
         </button>
+        {% if test_name %}
+            <a href="{% if is_owner %}{% url 'laboratory_trend' %}{% else %}{% url 'patient_laboratory_trend' patient.id %}{% endif %}" class="btn btn-outline">
+                Clear
+            </a>
+        {% endif %}
+    </form>
+</div>
 
-    </div>
+{% if test_name %}
+    {% if trend_data %}
 
-</form>
-    </div>
+        <!-- Statistical Trend Metrics (Pandas / NumPy) -->
+        {% if trend_statistics %}
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Latest Reading</div>
+                    <div class="stat-value">{{ trend_statistics.current_value }} <span style="font-size:13px; font-weight:normal; color:var(--text-muted);">{{ trend_statistics.unit }}</span></div>
+                </div>
 
-    {% if test_name %}
+                <div class="stat-card">
+                    <div class="stat-label">Trend Direction</div>
+                    <div style="margin-top: 4px;">
+                        <span class="stat-badge badge-{{ trend_statistics.direction }}">
+                           {{ trend_statistics.direction }} ({% if trend_statistics.percentage_change > 0 %}+{% endif %}{{ trend_statistics.percentage_change|floatformat:1 }}%)
+                        </span>
+                    </div>
+                </div>
 
-        <div class="card">
+                <div class="stat-card">
+                    <div class="stat-label">Average Observed</div>
+                    <div class="stat-value">{{ trend_statistics.avg_value }} <span style="font-size:13px; font-weight:normal; color:var(--text-muted);">{{ trend_statistics.unit }}</span></div>
+                </div>
 
-            <div class="test-title">
-                {{ test_name }}
+                <div class="stat-card">
+                    <div class="stat-label">Range (Min - Max)</div>
+                    <div class="stat-value" style="font-size: 18px;">{{ trend_statistics.min_value }} - {{ trend_statistics.max_value }}</div>
+                </div>
             </div>
 
-            {% if trend_data %}
-                <div class="result-count">
-                    {{ trend_data|length }} historical result{{ trend_data|length|pluralize }}
+            <!-- Statistical Insight Banner -->
+            <div class="ai-insight-box">
+                <div class="ai-insight-title">
+                    <span>📊 Statistical Analysis & Trajectory</span>
                 </div>
-
-                {% if trend_data|length < 2 %}
-                    <div class="warning">
-                        Only one historical result is available.
-                        More results are needed to observe a meaningful trend.
-                    </div>
-                {% endif %}
-
-                <div class="chart-container">
-                    <canvas id="trendChart"></canvas>
+                <p class="ai-insight-text">
+                    {{ trend_statistics.summary }}
+                </p>
+                <div class="clinical-disclaimer">
+                    * Calculated via linear regression slope and relative delta across patient-provided measurements. Not a medical prognosis.
                 </div>
+            </div>
+        {% endif %}
 
-            {% else %}
+        <!-- Chart.js Visualization -->
+        <div class="chart-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h3 style="font-size:17px; font-weight:700; color:var(--text-heading);">
+                    {{ test_name }} Historical Progression
+                </h3>
+                <span style="font-size:12px; color:var(--text-muted);">
+                    {{ trend_data|length }} data point{{ trend_data|length|pluralize }}
+                </span>
+            </div>
 
-                <div class="empty-state">
-                    <h3>No laboratory results found</h3>
-                    <p>
-                        No recorded results were found for
-                        <strong>{{ test_name }}</strong>.
-                    </p>
-                </div>
-
-            {% endif %}
-
+            <div class="chart-wrapper">
+                <canvas id="trendChart"></canvas>
+            </div>
         </div>
 
+        <!-- Historical Results Table -->
+        <div class="chart-card">
+            <h3 style="font-size:16px; font-weight:700; color:var(--text-heading); margin-bottom:14px;">
+                Recorded Observations
+            </h3>
 
-        {% if trend_data %}
-
-        <div class="card">
-
-            <h2>Historical Results</h2>
-
-            <div class="table-wrapper">
-
-                <table>
-
+            <div class="records-table-container">
+                <table class="records-table">
                     <thead>
                         <tr>
                             <th>Date</th>
                             <th>Value</th>
                             <th>Unit</th>
-                            <th>Status</th>
+                            <th>Reference Range</th>
+                            <th>Flag</th>
+                            {% if is_owner %}<th>Edit</th>{% endif %}
                         </tr>
                     </thead>
-
                     <tbody>
-
-                        {% for result in trend_data %}
-
-                        <tr>
-
-                            <td>
-                                {{ result.date }}
-                            </td>
-
-                            <td>
-                                {{ result.value }}
-                            </td>
-
-                            <td>
-                                {{ result.unit }}
-                            </td>
-
-                            <td>
-
-                                {% if result.status == "HIGH" %}
-                                    <span class="status status-high">
-                                        High
+                        {% for item in trend_data %}
+                            <tr>
+                                <td>{{ item.date }}</td>
+                                <td><strong>{{ item.value }}</strong></td>
+                                <td>{{ item.unit|default:"—" }}</td>
+                                <td style="color:var(--text-muted);">{{ item.reference_range|default:"—" }}</td>
+                                <td>
+                                    <span class="status-pill {{ item.status }}">
+                                        {{ item.status }}
                                     </span>
-
-                                {% elif result.status == "LOW" %}
-                                    <span class="status status-low">
-                                        Low
-                                    </span>
-
-                                {% elif result.status == "NORMAL" %}
-                                    <span class="status status-normal">
-                                        Normal
-                                    </span>
-
-                                {% elif result.status == "ABNORMAL" %}
-                                    <span class="status status-abnormal">
-                                        Abnormal
-                                    </span>
-
-                                {% else %}
-                                    <span class="status status-unknown">
-                                        Unknown
-                                    </span>
-
+                                </td>
+                                {% if is_owner %}
+                                    <td>
+                                        <a href="{% url 'laboratory_result_update' item.id %}" class="btn btn-outline" style="padding:2px 8px; font-size:11px;">
+                                            Edit
+                                        </a>
+                                    </td>
                                 {% endif %}
-
-                            </td>
-
-                        </tr>
-
+                            </tr>
                         {% endfor %}
-
                     </tbody>
-
                 </table>
-
             </div>
-
         </div>
 
-        {% endif %}
+        {{ trend_data|json_script:"trend-data" }}
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                const rawData = JSON.parse(document.getElementById("trend-data").textContent);
+                const dates = rawData.map(d => d.date);
+                const values = rawData.map(d => d.value);
+                const unit = rawData[0]?.unit || "";
+
+                const ctx = document.getElementById("trendChart").getContext("2d");
+                new Chart(ctx, {
+                    type: "line",
+                    data: {
+                        labels: dates,
+                        datasets: [{
+                            label: "{{ test_name|escapejs }} (" + unit + ")",
+                            data: values,
+                            borderColor: "#79a833",
+                            backgroundColor: "rgba(121, 168, 51, 0.12)",
+                            borderWidth: 3,
+                            pointBackgroundColor: "#547a25",
+                            pointBorderColor: "#ffffff",
+                            pointBorderWidth: 2,
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            tension: 0.35,
+                            fill: true,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            intersect: false,
+                            mode: "index"
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: "top",
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.dataset.label + ": " + context.parsed.y + " " + unit;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: { display: true, text: "Observation Date", color: "#64748b" },
+                                grid: { color: "rgba(226, 232, 240, 0.6)" }
+                            },
+                            y: {
+                                title: { display: true, text: unit, color: "#64748b" },
+                                grid: { color: "rgba(226, 232, 240, 0.6)" },
+                                beginAtZero: false
+                            }
+                        }
+                    }
+                });
+            });
+        </script>
 
     {% else %}
-
-        <div class="card">
-
-            <div class="empty-state">
-
-                <h3>Select a laboratory test</h3>
-
-                <p>
-                    Choose a laboratory test to view its historical measurements.
-                </p>
-
-            </div>
-
+        <div class="trend-selector-card" style="text-align:center; padding:48px 24px; color:var(--text-muted);">
+            <h3>No results for {{ test_name }}</h3>
+            <p style="font-size:13px; margin-top:6px;">No recorded data points were found for this test.</p>
         </div>
-
     {% endif %}
 
-</div>
-
-
-{% if trend_data %}
-
-{{ trend_data|json_script:"trend-data" }}
-
-<script>
-
-    const trendData = JSON.parse(
-        document.getElementById("trend-data").textContent
-    );
-
-    const labels = trendData.map(
-        result => result.date
-    );
-
-    const values = trendData.map(
-        result => result.value
-    );
-
-    const unit = trendData[0]?.unit || "";
-
-    const ctx = document
-        .getElementById("trendChart")
-        .getContext("2d");
-
-    new Chart(ctx, {
-
-        type: "line",
-
-        data: {
-
-            labels: labels,
-
-            datasets: [{
-                label: "{{ test_name|escapejs }}",
-
-                data: values,
-
-                tension: 0.3,
-
-                borderWidth: 2,
-
-                pointRadius: 5,
-
-                pointHoverRadius: 7,
-
-                fill: false
-            }]
-
-        },
-
-        options: {
-
-            responsive: true,
-
-            maintainAspectRatio: false,
-
-            interaction: {
-                intersect: false,
-                mode: "index"
-            },
-
-            plugins: {
-
-                legend: {
-                    display: true
-                },
-
-                tooltip: {
-
-                    callbacks: {
-
-                        label: function(context) {
-
-                            return (
-                                context.parsed.y +
-                                " " +
-                                unit
-                            );
-
-                        }
-
-                    }
-
-                }
-
-            },
-
-            scales: {
-
-                x: {
-
-                    title: {
-                        display: true,
-                        text: "Date"
-                    }
-
-                },
-
-                y: {
-
-                    title: {
-                        display: true,
-                        text: unit
-                    },
-
-                    beginAtZero: false
-
-                }
-
-            }
-
-        }
-
-    });
-
-</script>
-
+{% else %}
+    <div class="trend-selector-card" style="text-align:center; padding:54px 24px; color:var(--text-muted);">
+        <div style="font-size:38px; margin-bottom:12px;">📈</div>
+        <h3 style="font-size:18px; font-weight:700; color:var(--text-heading); margin-bottom:8px;">Select a Biomarker Test</h3>
+        <p style="font-size:14px; max-width:440px; margin:0 auto;">
+            Choose a laboratory test from the dropdown above to view its historical values, statistical trajectory, and interactive timeline.
+        </p>
+    </div>
 {% endif %}
-
-</body>
-</html>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}HealthBridge | Grant Access{% endblock %}
+
+{% block page_title %}Grant Health Access{% endblock %}
+
+{% block page_subtitle %}
+Choose who can access your health information and what they can see
+{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'access_grant_list' %}" class="btn btn-outline">
+    Back to Access Management
+</a>
+{% endblock %}
+
+{% block content %}
+
+<div class="access-card">
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert-item error" style="margin-bottom:20px;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div style="margin-bottom:24px;">
+            <label for="{{ form.grantee.id_for_label }}" style="font-weight:600;">
+                {{ form.grantee.label }}
+            </label>
+
+            {{ form.grantee }}
+
+            {% if form.grantee.errors %}
+                <div style="color:#dc2626;font-size:12px;margin-top:6px;">
+                    {{ form.grantee.errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        <h3 style="font-size:16px;color:var(--text-heading);margin-bottom:8px;">
+            Information Permissions
+        </h3>
+
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px;">
+            Select the health information this person is allowed to view.
+        </p>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+
+            {% for field in form %}
+                {% if field.name != "grantee" and field.name != "expires_at" %}
+                    <label style="
+                        display:flex;
+                        align-items:center;
+                        gap:10px;
+                        padding:12px 14px;
+                        background:var(--surface-muted);
+                        border:1px solid var(--border-light);
+                        border-radius:var(--radius-sm);
+                        cursor:pointer;
+                    ">
+                        {{ field }}
+                        <span style="font-size:13px;color:var(--text-main);">
+                            {{ field.label }}
+                        </span>
+                    </label>
+                {% endif %}
+            {% endfor %}
+
+        </div>
+
+        {% if form.expires_at.errors %}
+            <div style="color:#dc2626;font-size:12px;margin-top:6px;">
+                {{ form.expires_at.errors }}
+            </div>
+        {% endif %}
+
+        <div style="margin-top:24px;">
+            <label for="{{ form.expires_at.id_for_label }}" style="font-weight:600;">
+                Access Expiry
+            </label>
+
+            {{ form.expires_at }}
+
+            <p style="font-size:12px;color:var(--text-muted);margin-top:6px;">
+                Optional. Leave empty if access should not have an expiry date.
+            </p>
+        </div>
+
+        <div style="
+            display:flex;
+            gap:12px;
+            margin-top:28px;
+            padding-top:20px;
+            border-top:1px solid var(--border-light);
+        ">
+            <button type="submit" class="btn btn-primary">
+                Grant Access
+            </button>
+
+            <a href="{% url 'access_grant_list' %}" class="btn btn-outline">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .access-card {
+        background: var(--surface-card);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        box-shadow: var(--shadow-card);
+        border: 1px solid var(--border-subtle);
+    }
+
+    .access-card input[type="datetime-local"],
+    .access-card select {
+        width: 100%;
+        margin-top: 8px;
+    }
+
+    .access-card input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+    }
+
+    @media (max-width: 640px) {
+        .access-card {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}

@@ -84,3 +84,151 @@ class PatientProfileTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "B+")
         self.assertContains(response, "Alice Contact")
+
+
+class UserRegistrationTests(TestCase):
+    def test_registration_page_renders(self):
+        response = self.client.get(reverse("register"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "accounts/register.html")
+
+    def test_patient_registration_flow(self):
+        data = {
+            "username": "new_patient",
+            "email": "newpatient@example.com",
+            "first_name": "Pat",
+            "last_name": "Doe",
+            "role": User.Role.PATIENT,
+            "password": "StrongPassword123!",
+            "confirm_password": "StrongPassword123!",
+        }
+        response = self.client.post(reverse("register"), data)
+        self.assertRedirects(response, reverse("profile_edit"))
+
+        user = User.objects.get(username="new_patient")
+        self.assertEqual(user.role, User.Role.PATIENT)
+        self.assertTrue(hasattr(user, "patient_profile"))
+        self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
+
+    def test_caregiver_registration_flow(self):
+        data = {
+            "username": "new_caregiver",
+            "email": "caregiver@example.com",
+            "first_name": "Care",
+            "last_name": "Giver",
+            "role": User.Role.CAREGIVER,
+            "password": "StrongPassword123!",
+            "confirm_password": "StrongPassword123!",
+        }
+        response = self.client.post(reverse("register"), data)
+        self.assertRedirects(response, reverse("caregiver_dashboard"))
+
+        user = User.objects.get(username="new_caregiver")
+        self.assertEqual(user.role, User.Role.CAREGIVER)
+        self.assertTrue(hasattr(user, "caregiver_profile"))
+
+    def test_professional_registration_flow(self):
+        data = {
+            "username": "dr_curie",
+            "email": "curie@clinic.org",
+            "first_name": "Marie",
+            "last_name": "Curie",
+            "role": User.Role.HEALTHCARE_PROFESSIONAL,
+            "password": "StrongPassword123!",
+            "confirm_password": "StrongPassword123!",
+        }
+        response = self.client.post(reverse("register"), data)
+        self.assertRedirects(response, reverse("professional_dashboard"))
+
+        user = User.objects.get(username="dr_curie")
+        self.assertEqual(user.role, User.Role.HEALTHCARE_PROFESSIONAL)
+        self.assertTrue(hasattr(user, "healthcare_professional_profile"))
+
+    def test_registration_password_mismatch_fails(self):
+        data = {
+            "username": "mismatch_user",
+            "email": "mismatch@example.com",
+            "role": User.Role.PATIENT,
+            "password": "Password123!",
+            "confirm_password": "DifferentPassword456!",
+        }
+        response = self.client.post(reverse("register"), data)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(username="mismatch_user").exists())
+        self.assertFormError(response.context["form"], "confirm_password", "Passwords do not match.")
+
+    def test_registration_duplicate_email_fails(self):
+        User.objects.create_user(
+            username="existing_user",
+            email="duplicate@example.com",
+            password="Password123!",
+        )
+        data = {
+            "username": "new_user",
+            "email": "duplicate@example.com",
+            "role": User.Role.PATIENT,
+            "password": "Password123!",
+            "confirm_password": "Password123!",
+        }
+        response = self.client.post(reverse("register"), data)
+        self.assertEqual(response.status_code, 200)
+        self.assertFormError(response.context["form"], "email", "An account with this email address already exists.")
+
+
+class ProfileFormValidationTests(TestCase):
+    def test_patient_height_and_weight_validation(self):
+        from accounts.forms import PatientProfileForm
+
+        # Unrealistic height
+        form = PatientProfileForm(data={"height": 10, "weight": 70})
+        self.assertFalse(form.is_valid())
+        self.assertIn("height", form.errors)
+
+        # Unrealistic weight
+        form2 = PatientProfileForm(data={"height": 170, "weight": 500})
+        self.assertFalse(form2.is_valid())
+        self.assertIn("weight", form2.errors)
+
+        # Realistic values
+        form3 = PatientProfileForm(data={"height": 175, "weight": 72, "blood_group": "O+"})
+        self.assertTrue(form3.is_valid())
+
+    def test_caregiver_profile_update(self):
+        caregiver = User.objects.create_user(
+            username="mary_caregiver",
+            email="mary@example.com",
+            password="Password123!",
+            role=User.Role.CAREGIVER,
+        )
+        self.client.login(username="mary_caregiver", password="Password123!")
+
+        res = self.client.post(reverse("profile_edit"), {"relationship": "SPOUSE"})
+        self.assertRedirects(res, reverse("profile_detail"))
+
+        caregiver.caregiver_profile.refresh_from_db()
+        self.assertEqual(caregiver.caregiver_profile.relationship, "SPOUSE")
+
+    def test_doctor_profile_update(self):
+        doctor = User.objects.create_user(
+            username="dr_house",
+            email="house@hospital.org",
+            password="Password123!",
+            role=User.Role.HEALTHCARE_PROFESSIONAL,
+        )
+        self.client.login(username="dr_house", password="Password123!")
+
+        res = self.client.post(
+            reverse("profile_edit"),
+            {
+                "profession": "DOCTOR",
+                "specialization": "Diagnostics & Nephrology",
+                "organization": "Princeton-Plainsboro",
+                "license_number": "MED-99482",
+            },
+        )
+        self.assertRedirects(res, reverse("profile_detail"))
+
+        doctor.healthcare_professional_profile.refresh_from_db()
+        self.assertEqual(doctor.healthcare_professional_profile.specialization, "Diagnostics & Nephrology")
+        self.assertEqual(doctor.healthcare_professional_profile.organization, "Princeton-Plainsboro")
+

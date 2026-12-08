@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block title %}Emergency Health Summary | HealthBridge{% endblock %}
+
+{% block page_title %}🚨 Emergency Health Summary{% endblock %}
+{% block page_subtitle %}
+    Critical biological indicators, designated contacts, documented allergies, and active medications
+    {% if not is_owner and patient %}for {{ patient.get_full_name|default:patient.email }}{% endif %}
+{% endblock %}
+
+{% block header_actions %}
+    {% if is_owner %}
+        <a href="{% url 'profile_edit' %}" class="btn btn-outline">Update Contacts / Vitals</a>
+        <a href="{% url 'patient_dashboard' %}" class="btn btn-outline">Dashboard</a>
+    {% elif request.user.role == 'CAREGIVER' %}
+        <a href="{% url 'caregiver_dashboard' %}" class="btn btn-outline">← Caregiver Dashboard</a>
+    {% else %}
+        <a href="{% url 'professional_dashboard' %}" class="btn btn-outline">← Clinical Dashboard</a>
+    {% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .emergency-banner {
+        background: linear-gradient(135deg, #fef2f2, #fff1f2);
+        border: 1px solid #fecdd3;
+        border-radius: var(--radius-lg);
+        padding: 20px 24px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .emergency-banner-text {
+        font-size: 14px;
+        color: #991b1b;
+        font-weight: 500;
+        line-height: 1.5;
+    }
+    .emergency-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 20px;
+    }
+    .emergency-card {
+        background: var(--surface-card);
+        border-radius: var(--radius-lg);
+        padding: 26px;
+        box-shadow: var(--shadow-card);
+        border: 1px solid rgba(226, 232, 240, 0.7);
+    }
+    .card-heading {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-heading);
+        margin-bottom: 18px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .blood-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        font-weight: 800;
+        padding: 14px 28px;
+        border-radius: 16px;
+        background: #fee2e2;
+        color: #991b1b;
+        border: 2px solid #fca5a5;
+        margin: 10px 0;
+    }
+    .contact-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+        margin-top: 10px;
+    }
+    .call-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #0284c7;
+        color: white;
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 8px;
+    }
+    .call-btn:hover {
+        background: #0369a1;
+    }
+    .allergy-item {
+        background: #fff7ed;
+        border: 1px solid #ffedd5;
+        border-left: 4px solid #f97316;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+    }
+    .allergy-item h4 {
+        font-size: 14px;
+        font-weight: 700;
+        color: #9a3412;
+        margin-bottom: 4px;
+    }
+    .med-item {
+        background: #f0fdf4;
+        border: 1px solid #dcfce7;
+        border-left: 4px solid #16a34a;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+    }
+    .med-item h4 {
+        font-size: 14px;
+        font-weight: 700;
+        color: #166534;
+        margin-bottom: 4px;
+    }
+    .empty-note {
+        color: var(--text-muted);
+        font-size: 13px;
+        padding: 16px 0;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="emergency-banner">
+    <div class="emergency-banner-text">
+        ⚠️ <strong>Important Clinical Notice:</strong> This summary provides high-priority personal health indicators recorded by the patient.
+        It is for informational and reference purposes only. In case of acute life-threatening emergency, call local emergency services immediately.
+    </div>
+</div>
+
+<div class="emergency-grid">
+
+    <!-- Card 1: Blood Group & Vitals -->
+    <div class="emergency-card">
+        <div class="card-heading">
+            <span>🩸 Blood Group & Core Vitals</span>
+        </div>
+
+        {% if patient_profile %}
+            <div style="text-align: center;">
+                <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Recorded Blood Type</div>
+                <div class="blood-badge">
+                    {{ patient_profile.blood_group|default:"UNKNOWN" }}
+                </div>
+            </div>
+
+            <div style="margin-top: 18px; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+                <div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px;">
+                    <span style="color: var(--text-muted);">Patient Name:</span>
+                    <strong>{{ patient.get_full_name|default:patient.email }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px;">
+                    <span style="color: var(--text-muted);">Date of Birth:</span>
+                    <strong>{{ patient_profile.date_of_birth|date:"F d, Y"|default:"Not specified" }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px;">
+                    <span style="color: var(--text-muted);">Gender:</span>
+                    <strong>{{ patient_profile.get_gender_display|default:"Not specified" }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px;">
+                    <span style="color: var(--text-muted);">Height / Weight:</span>
+                    <strong>
+                        {% if patient_profile.height %}{{ patient_profile.height }} cm{% else %}—{% endif %} /
+                        {% if patient_profile.weight %}{{ patient_profile.weight }} kg{% else %}—{% endif %}
+                    </strong>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-note">
+                No health profile recorded yet for this patient.
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Card 2: Designated Emergency Contact -->
+    <div class="emergency-card">
+        <div class="card-heading">
+            <span>📞 Emergency Contacts</span>
+        </div>
+
+        {% if patient_profile and patient_profile.emergency_contact_name %}
+            <div class="contact-item">
+                <div style="font-size: 11px; text-transform: uppercase; color: #0369a1; font-weight: 700; letter-spacing: 0.5px;">Primary Emergency Contact</div>
+                <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-top: 4px;">
+                    {{ patient_profile.emergency_contact_name }}
+                </div>
+                <div style="margin-top: 6px;">
+                    {% if patient_profile.emergency_contact_phone %}
+                        <a href="tel:{{ patient_profile.emergency_contact_phone }}" class="call-btn">
+                            📞 Dial: {{ patient_profile.emergency_contact_phone }}
+                        </a>
+                    {% else %}
+                        <span style="font-size: 13px; color: var(--text-muted);">No phone number provided</span>
+                    {% endif %}
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-note">
+                No emergency contact registered.
+                {% if is_owner %}
+                    <br><a href="{% url 'profile_edit' %}" style="color: #2563eb; font-weight: 600; text-decoration: none; display: inline-block; margin-top: 8px;">+ Add Emergency Contact</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Card 3: Documented Allergies -->
+    <div class="emergency-card">
+        <div class="card-heading">
+            <span>⚠️ Documented Allergies & Sensitivities</span>
+        </div>
+
+        {% if allergies_history %}
+            {% for item in allergies_history %}
+                <div class="allergy-item">
+                    <h4>{{ item.title }}</h4>
+                    <p style="font-size: 12px; color: #7c2d12; margin: 0;">
+                        {{ item.description|default:"No additional notes recorded." }}
+                    </p>
+                    {% if item.event_date %}
+                        <span style="font-size: 11px; color: #9a3412; display: block; margin-top: 4px;">Recorded: {{ item.event_date }}</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-note">
+                No allergy records documented in medical history.
+                {% if is_owner %}
+                    <br><a href="{% url 'medical_history_create' %}" style="color: #2563eb; font-weight: 600; text-decoration: none; display: inline-block; margin-top: 8px;">+ Record Allergy in Medical History</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Card 4: Active Medications -->
+    <div class="emergency-card">
+        <div class="card-heading">
+            <span>💊 Current Active Medications</span>
+        </div>
+
+        {% if active_medications %}
+            {% for med in active_medications %}
+                <div class="med-item">
+                    <h4>{{ med.name }} {% if med.dosage %}<span style="font-size: 12px; font-weight: normal; color: #15803d;">({{ med.dosage }})</span>{% endif %}</h4>
+                    <p style="font-size: 12px; color: #166534; margin: 0;">
+                        {% if med.frequency %}Frequency: {{ med.frequency }}{% endif %}
+                        {% if med.notes %}• {{ med.notes }}{% endif %}
+                    </p>
+                    {% if med.start_date %}
+                        <span style="font-size: 11px; color: #15803d; display: block; margin-top: 4px;">Started: {{ med.start_date }}</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-note">
+                No active medications currently listed.
+                {% if is_owner %}
+                    <br><a href="{% url 'medication_create' %}" style="color: #2563eb; font-weight: 600; text-decoration: none; display: inline-block; margin-top: 8px;">+ Add Medication</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
