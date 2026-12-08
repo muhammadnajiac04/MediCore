@@ -243,3 +243,5 @@ The platform includes 49 unit and integration tests verifying every layer of the
 - **Project:** MCA Final Year Project
 - **Title:** HealthBridge: An AI-Powered Personal Health Intelligence and Information Management Platform
 - **Repository State:** Complete, Verified, Fully Documented, 100% Passing Tests (39/39).
+#   M e d i C o r e  
+ 
