@@ -20,3 +20,10 @@ db.sqlite3
 # OS files
 .DS_Store
 Thumbs.db
+
+# Private and uploaded files
+media/
+.env
+.env.*
+.venv/
+venv/
