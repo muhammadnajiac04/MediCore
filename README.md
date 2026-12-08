@@ -1,247 +1,325 @@
-# HealthBridge: AI-Powered Personal Health Intelligence & Information Management Platform
+# MediCore – Personal Health Intelligence Platform
 
-**Academic MCA Final-Year Capstone Project**  
-*Built with Python 3.13, Django 5.2.17, PostgreSQL, Bootstrap 5, Chart.js, OpenCV, Tesseract OCR, Pandas, NumPy, and Google Gemini.*
+<p align="center">
+  <strong>A smarter way to organize, understand, and manage personal health information.</strong>
+</p>
 
----
+<p align="center">
+  An intelligent healthcare management platform designed to centralize medical records, organize health information, monitor laboratory trends, and support informed health management.
+</p>
 
-## 1. Project Overview & Clinical Scope Boundary
-
-**HealthBridge** is a secure, centralized health intelligence web platform enabling patients to store and manage their personal health records, upload and parse multi-format diagnostic reports from disparate hospitals/laboratories, receive AI-assisted clinical insights and actionable lifestyle recommendations, monitor longitudinal biomarker trends, and grant granular, category-specific access to caregivers and healthcare professionals.
-
-### Explicit Clinical Scope & Medical Safety Boundaries
-HealthBridge is strictly designed as an **informational management and health intelligence system**. It **does NOT** provide definitive medical diagnoses, prescribe prescription medications, or replace the clinical judgment of licensed physicians.
-
-- **Tentative Clinical Phrasing:** All AI summaries and recommendations use cautious, probabilistic language (e.g., *"Elevated fasting blood glucose observed; consult your endocrinologist for clinical correlation"*).
-- **Mandatory Clinical Disclaimers:** Visible legal and clinical notices are embedded across all AI insight cards, laboratory report screens, and chat assistant interfaces.
-- **Emergency Keyword Interception:** Real-time regex and token screening intercept acute, life-threatening symptoms (e.g., severe chest pain, shortness of breath, slurred speech, loss of consciousness) and immediately instruct users to contact emergency medical services (**911 / 112**), halting further AI generation.
-- **Offline Deterministic Fallback:** In the absence of external AI credentials (`GEMINI_API_KEY`) or network availability, HealthBridge operates seamlessly via an internal, deterministic clinical rule synthesizer without crashing or leaking sensitive data.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Django-Framework-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Django">
+  <img src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Status-Academic%20Project-blue?style=for-the-badge" alt="Academic Project">
+</p>
 
 ---
 
-## 2. Architecture & Technology Stack
+## Overview
 
-| Layer | Technologies & Rationale |
-| :--- | :--- |
-| **Backend Framework** | **Python 3.13**, **Django 5.2.17** (Django ORM, Authentication, Session Management, CSRF Protection) |
-| **Database** | **PostgreSQL** (`healthbridge_db` on port 5432) |
-| **Frontend UI** | **HTML5**, **Vanilla CSS Design System**, **Bootstrap 5**, **Chart.js 4.4.1** |
-| **Document Processing / OCR** | **OpenCV** (`opencv-python` for binarization, blur, cubic interpolation), **Tesseract OCR** (`pytesseract`), **pdf2image** |
-| **Data Analysis & Trends** | **Pandas**, **NumPy**, **scikit-learn** (linear slope trend estimation, percentage variance, baseline calculation) |
-| **AI Intelligence** | **Google Gemini 1.5 Flash** (via direct secure HTTP API) + **HealthBridge Deterministic Clinical Fallback Engine** |
-| **Security & Privacy** | Patient-level data isolation, granular `AccessGrant` permissions, hashed credentials, parameterized ORM queries |
+**MediCore** is a web-based Personal Health Intelligence Platform developed to simplify the management of personal medical information.
+
+Medical information is often scattered across laboratory reports, prescriptions, medical documents, and different healthcare providers. MediCore aims to bring this information together in one organized platform.
+
+The system provides features for managing patient profiles, maintaining medical history, organizing medications, uploading medical reports, extracting report information using OCR, and monitoring laboratory results over time.
+
+It also incorporates role-based access, emergency health summaries, and an AI-assisted health information interface.
+
+The primary goal is to make personal health information more accessible, structured, and easier to understand.
+
+## Key Features
+
+### 🏥 Personal Health Management
+- Patient registration and authentication.
+- Personal health profile management.
+- Centralized medical history.
+- Medication information management.
+- Organized access to health records.
+
+### 📄 Medical Report Management
+- Upload and manage medical documents.
+- Store and access laboratory reports.
+- OCR-based text extraction from supported medical documents.
+- Report details and structured health information.
+- Easier retrieval of previously uploaded reports.
+
+### 📊 Laboratory Trend Analysis
+- Organize laboratory test results.
+- Track changes in recorded values.
+- Compare historical laboratory measurements.
+- Visualize health-related trends.
+- Support better understanding of changes over time.
+
+### 🤖 AI-Assisted Health Interface
+- AI-powered health information interaction.
+- Health-related analysis and recommendations.
+- Context-oriented assistance through the platform.
+- Designed to complement organized patient health information.
+
+### 👥 Role-Based Access Management
+- Patient account management.
+- Caregiver dashboard.
+- Healthcare professional dashboard.
+- Access grant management.
+- Permission-based access to relevant health information.
+
+### 🚨 Emergency Health Summary
+- Consolidated emergency-related health information.
+- Easier access to important patient details.
+- Designed to support quick information retrieval during emergencies.
 
 ---
 
-## 3. Core Actors & Role-Based Access Control
+## System Modules
 
-1. **Patient (Primary Actor):**
-   - Self-registers and manages their personal health profile (blood group, height, weight, emergency contacts).
-   - Full CRUD over medical history entries (illnesses, surgeries, allergies, hospitalizations) and active medications.
-   - Uploads diagnostic laboratory reports (images/PDFs), reviews OCR extractions, and manually enters/corrects lab values.
-   - Views AI-synthesized health intelligence cards, key clinical findings, and categorized recommendations.
-   - Analyzes longitudinal biomarker trends across testing dates with Chart.js charts and statistical narratives.
-   - Consults the interactive AI Health Assistant for educational clarification and medication reviews.
-   - Manages granular caregiver and doctor access grants with expiration dates and individual category permissions.
-   - Accesses their dedicated Emergency Health Summary with one-touch phone dialer for first responders.
-
-2. **Caregiver:**
-   - Registers with relationship details and emergency contact information.
-   - Navigates a dedicated Caregiver Dashboard displaying only patients who have granted active, non-expired permissions.
-   - Strictly restricted to authorized categories (e.g., viewing medications or emergency info without report access).
-
-3. **Healthcare Professional / Doctor:**
-   - Registers with medical specialty, license number, hospital affiliation, and clinical contact phone.
-   - Operates a specialized Clinical Dashboard displaying authorized patients with rapid access to laboratory results, trends, and reports.
-   - Read-only auditing rights; write operations remain strictly owned by the patient.
-
-4. **Administrator:**
-   - Manages user accounts and system configuration via the Django Admin portal (`/admin/`).
-   - Does not alter clinical data or medical test measurements directly.
+| Module | Description |
+|---|---|
+| Authentication & Accounts | Registration, login, profiles, and account management |
+| Patient Management | Personal details and medical history |
+| Medical Reports | Document upload, storage, and report viewing |
+| OCR Processing | Extraction of text from supported medical documents |
+| Laboratory Management | Recording and organizing laboratory results |
+| Trend Analysis | Monitoring changes in laboratory measurements |
+| AI Assistant | AI-assisted health information interface |
+| Caregiver Management | Caregiver access and dashboard |
+| Professional Management | Healthcare professional access and dashboard |
+| Emergency Summary | Consolidated emergency health information |
 
 ---
 
-## 4. Key Functional Modules
+## System Architecture
 
+MediCore follows a modular web application architecture using Django for backend processing and a relational database for persistent information storage.
+
+```mermaid
+flowchart TD
+    A["Users"] --> B["Web Interface"]
+    B --> C["Django Application"]
+
+    C --> D["Authentication & Access Control"]
+    C --> E["Patient & Medical Records"]
+    C --> F["Report Management"]
+    C --> G["Laboratory Trend Analysis"]
+    C --> H["AI Assistant"]
+    C --> I["Emergency Summary"]
+
+    F --> J["OCR Processing"]
+    J --> K["OpenCV & Tesseract"]
+
+    E --> L["PostgreSQL Database"]
+    G --> L
+    D --> L
+    H --> M["AI Service Integration"]
+    I --> L
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                            HEALTHBRIDGE PLATFORM                            │
-└──────┬───────────────────────┬───────────────────────┬──────────────────────┘
-       │                       │                       │
-┌──────▼────────┐       ┌──────▼────────┐       ┌──────▼────────┐
-│  Patient Hub  │       │ Caregiver Hub │       │  Doctor Hub   │
-└──────┬────────┘       └──────┬────────┘       └──────┬────────┘
-       │                       │                       │
-       ├─ Profile & Emergency  │                       │
-       ├─ Medical History CRUD ├─ Authorized Records   ├─ Clinical Review
-       ├─ Medication Manager   ├─ Emergency Summary    ├─ Lab Trends
-       ├─ OCR Report Parsing   └─ AI Consultations     └─ Patient Reports
-       ├─ Lab Result CRUD
-       ├─ AI Insights & Recs
-       ├─ AI Health Assistant
-       └─ Access Delegation
-```
 
-### Module Breakdown
-- **`accounts` App:** User registration, authentication, role profiles (`PatientProfile`, `CaregiverProfile`, `HealthcareProfessionalProfile`), and permission-based `AccessGrant` management.
-- **`health_records` App:** 
-  - `MedicalHistory`: Chronological tracking of illnesses, surgeries, allergies, and hospitalizations.
-  - `Medication`: Active and historical medication management with dosage, frequency, and toggleable active state.
-  - `MedicalReport`: Multi-format file uploads (`.png`, `.jpg`, `.pdf`, `.tif`) with OCR processing and status handling.
-  - `LaboratoryResult`: Structured biomarker records with numeric values, units, reference ranges, and abnormal flags (`NORMAL`, `HIGH`, `LOW`, `ABNORMAL`). Includes manual patient entry and correction.
-  - `HealthAnalysis` & `HealthRecommendation`: Clinical summaries, important findings, overall health status (`NORMAL`, `NEEDS_ATTENTION`, `CONSULT_A_DOCTOR`), and categorized recommendations (Medical, Lifestyle, Nutrition).
-  - `AIConversation`: Isolated interactive chat sessions with user context minimization and safety interception.
-  - `trend_service.py`: Statistical trend engine calculating linear regression slope, percentage changes, and direction (increasing, decreasing, stable).
-  - `ocr.py` & `laboratory_parser.py`: Computer vision preprocessing (grayscale, cubic interpolation, Gaussian blur, Otsu binarization) and regex token parsing for laboratory reports.
+### Application Workflow
+
+1. Users access the platform through the web interface.
+2. Django handles requests, authentication, permissions, and business logic.
+3. Medical reports are uploaded and processed through the report management module.
+4. OCR components extract text from supported documents.
+5. Laboratory information is organized for historical comparison and trend analysis.
+6. The AI interface provides an additional layer of health information assistance.
+7. Relevant information is stored and retrieved through the database.
 
 ---
 
-## 5. Prerequisites & Environment Setup
+## Technology Stack
 
-### System Prerequisites
-- **Python:** Version 3.13 (or 3.11+)
-- **PostgreSQL Database:** PostgreSQL 15+ running on `localhost:5432`
-- **Tesseract OCR:** Installed on the host system (Default Windows path: `C:\Program Files\Tesseract-OCR\tesseract.exe`)
-- **Poppler (Optional):** Required for converting multi-page PDFs to images via `pdf2image`. If omitted, HealthBridge displays a friendly prompt to upload high-resolution image formats (`.png`, `.jpg`).
+| Category | Technologies |
+|---|---|
+| Backend | Python, Django |
+| Frontend | HTML5, CSS3, JavaScript |
+| Database | PostgreSQL |
+| Image Processing | OpenCV |
+| OCR | Tesseract OCR, Pytesseract |
+| Data Processing | NumPy, Pandas |
+| AI Integration | Gemini API integration |
+| Development Environment | Python Virtual Environment |
+| Version Control | Git, GitHub |
 
-### Step 1: Clone & Navigate to Repository
+---
+
+## Project Structure
+
+```text
+MediCore/
+│
+├── accounts/
+│   ├── templates/
+│   ├── forms.py
+│   ├── models.py
+│   ├── permissions.py
+│   ├── urls.py
+│   └── views.py
+│
+├── health_records/
+│   ├── migrations/
+│   ├── services/
+│   │   ├── ai_service.py
+│   │   └── trend_service.py
+│   │
+│   ├── templates/
+│   │   └── health_records/
+│   │
+│   ├── forms.py
+│   ├── models.py
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+│
+├── healthbridge/
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+│
+├── templates/
+├── medical_reports/
+├── media/                 # Local uploads; excluded from Git
+│
+├── manage.py
+├── requirements.txt
+├── README.md
+├── PROJECT_SPEC.md
+└── IMPLEMENTATION_AUDIT.md
+```
+
+---
+
+## Installation and Setup
+
+Follow these instructions to run MediCore locally.
+
+### 1. Clone the Repository
+
 ```bash
-git clone <repository-url>
-cd "Personal Health"
+git clone https://github.com/YOUR_USERNAME/MediCore.git
 ```
 
-### Step 2: Configure Virtual Environment
 ```bash
+cd MediCore
+```
+
+Replace `YOUR_USERNAME` with your GitHub username.
+
+### 2. Create a Virtual Environment
+
+**Windows (PowerShell)**
+
+```powershell
 python -m venv .venv
+```
 
-# On Windows:
-.venv\Scripts\activate
+Activate it:
 
-# On Linux / macOS:
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS**
+
+```bash
+python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### Step 3: Install Dependencies
+### 3. Install Dependencies
+
+```bash
+python -m pip install --upgrade pip
+```
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 4: Environment Variables (`.env`)
-Create a `.env` file in the root project directory (or verify existing `.env`):
-```ini
-SECRET_KEY=django-insecure-healthbridge-capstone-secret-key-change-in-production
-DEBUG=True
-ALLOWED_HOSTS=localhost,127.0.0.1
+### 4. Configure Environment Variables
 
-# PostgreSQL Database Configuration
-DB_NAME=healthbridge_db
-DB_USER=postgres
-DB_PASSWORD=your_postgres_password
-DB_HOST=localhost
-DB_PORT=5432
+Create a local `.env` file in the project root.
 
-# Tesseract OCR Executable Path
-TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe
+Configure the environment variables required by your Django settings, including:
 
-# Google Gemini API Key (Optional — graceful offline clinical engine activates automatically if absent)
-GEMINI_API_KEY=your_gemini_api_key_here
-```
+- Django secret key.
+- Database connection settings.
+- AI service API key, if AI integration is enabled.
+- Debug and deployment settings.
 
-### Step 5: Database Setup & Migrations
-Ensure PostgreSQL has the `healthbridge_db` database created:
-```sql
-CREATE DATABASE healthbridge_db;
-```
-Then execute Django database migrations:
+Use placeholder values in documentation. Never commit real credentials or API keys.
+
+### 5. Configure the Database
+
+Configure PostgreSQL and the database connection according to the project's Django settings.
+
+Then apply migrations:
+
 ```bash
+python manage.py makemigrations
 python manage.py migrate
 ```
 
-### Step 6: Create Superuser (Admin)
+### 6. Configure Tesseract OCR
+
+MediCore uses Pytesseract as a Python interface to the Tesseract OCR engine.
+
+Install the Tesseract OCR application separately and make sure its executable is accessible through your system PATH.
+
+Verify the installation:
+
 ```bash
-python manage.py createsuperuser
+tesseract --version
 ```
 
----
+Verify the Python package:
 
-## 6. Running the Application & Test Suite
+```bash
+python -c "import pytesseract; print('Pytesseract is ready')"
+```
 
-### System Integrity Check
-Verify that all Django configurations, model relationships, and settings pass:
+### 7. Run the Development Server
+
 ```bash
 python manage.py check
 ```
-*Expected Result:* `System check identified no issues (0 silenced).`
 
-### Running Automated Test Suite
-Execute the comprehensive test suite covering authentication, permissions, CRUD, emergency summary, trend calculations, OCR, and AI services:
-```bash
-python manage.py test
-```
-*Current Verified Status:* **49 tests passing** across `accounts` and `health_records`.
-
-### Starting the Development Server
 ```bash
 python manage.py runserver
 ```
-Open your browser and navigate to:
-**`http://127.0.0.1:8000/`**
+
+Open your browser:
+
+```text
+http://127.0.0.1:8000/
+```
 
 ---
 
-## 7. Automated Test Suite Architecture
+## Testing
 
-The platform includes 49 unit and integration tests verifying every layer of the application:
+Run the Django test suite using:
 
-1. **Authentication & Profile Tests (`accounts.tests`):**
-   - User registration for `PATIENT`, `CAREGIVER`, and `HEALTHCARE_PROFESSIONAL` roles with auto-profile initialization.
-   - Form field validations (`clean_height`, `clean_weight`, positive numeric boundaries).
-   - Profile updating for Caregivers (relationship, emergency phone) and Doctors (specialty, license number).
-   - Role-based redirect isolation upon authentication.
+```bash
+python manage.py test
+```
 
-2. **Record Management & CRUD Tests (`health_records.tests`):**
-   - Medical history creation, category filtering, search, and strict patient ownership enforcement.
-   - Medication creation, date validation, active status toggling, and deletion restrictions.
-   - Laboratory report upload validation (file extensions, maximum 15MB size check).
-   - Manual `LaboratoryResult` creation, modification, and deletion restricted to the record owner.
-   - Guard against unauthorized URL access by non-patients.
+Check the project configuration:
 
-3. **Caregiver & Clinical Access Tests (`health_records.tests`):**
-   - Granular permission verification across all 7 permission flags.
-   - Expired and revoked grant access rejection.
-   - Unauthorized patient ID URL tampering prevention (returns redirect or 404).
+```bash
+python manage.py check
+```
 
-4. **Emergency Health Summary Tests (`health_records.tests`):**
-   - Retrieval of blood group, emergency contact dialer, active medications, and allergies history.
-   - Access rejection for caregivers/doctors lacking `view_emergency_info`.
-
-5. **Statistical Trend Calculation Tests (`health_records.tests`):**
-   - NumPy/Pandas linear slope evaluation across time series.
-   - Percentage change computation handling baseline values and single-data-point edge cases.
-
-6. **AI Health Intelligence & Assistant Tests (`health_records.tests`):**
-   - Deterministic offline clinical synthesizer evaluating normal vs. abnormal reports.
-   - Assignment of health status (`NORMAL`, `NEEDS_ATTENTION`, `CONSULT_A_DOCTOR`) and prioritized recommendations.
-   - Real-time acute emergency keyword interception ("chest pain", "shortness of breath" triggers immediate emergency notice without API calls).
-   - Educational responder incorporating active medications and flagged lab values with mandatory disclaimer.
-   - AI conversation ownership isolation preventing cross-patient data exposure.
+Testing should cover authentication, permissions, medical record management, report processing, and laboratory trend functionality.
 
 ---
 
-## 8. Security & Privacy Hardening
+## Security and Privacy
 
-- **Patient-Level Data Isolation:** Every database query filters strictly by `patient=request.user` or validates against active, non-expired `AccessGrant` records.
-- **CSRF Protection:** All forms and asynchronous AJAX requests enforce CSRF token validation.
-- **IDOR Protection:** Insecure Direct Object References (changing URL IDs to view or alter another patient's reports, lab results, medications, or history) are prevented server-side.
-- **Credential Safety:** Passwords hashed with Django's PBKDF2 algorithm; secret keys and API credentials isolated in `.env` and excluded via `.gitignore`.
-- **Safe File Handling:** Uploaded medical reports are sanitized and validated against allowed MIME types and file extensions before persistence.
+Healthcare information is sensitive. Security and privacy are important considerations in MediCore.
 
----
+The project follows these development practices:
 
-## 9. Academic Project Submission Details
-
-- **Project:** MCA Final Year Project
-- **Title:** HealthBridge: An AI-Powered Personal Health Intelligence and Information Management Platform
-- **Repository State:** Complete, Verified, Fully Documented, 100% Passing Tests (39/39).
-#   M e d i C o r e  
- 
+- Role-based access management.
+- Authentication and permission checks.
+- Environment-based
